@@ -1,0 +1,66 @@
+package lk.menara.techmart.ejb.bean;
+
+import jakarta.ejb.Stateless;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import lk.menara.techmart.core.entity.Warehouse;
+import lk.menara.techmart.core.entity.Product;
+import lk.menara.techmart.core.entity.StockMovement;
+import lk.menara.techmart.core.service.WarehouseServiceInterface;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Stateless
+public class WarehouseServiceBean implements WarehouseServiceInterface {
+
+    @PersistenceContext(unitName = "TechMartPU")
+    private EntityManager em;
+
+    @Override
+    public void addWarehouse(Warehouse warehouse) {
+        em.persist(warehouse);
+    }
+
+    @Override
+    public void updateWarehouse(Warehouse warehouse) {
+        em.merge(warehouse);
+    }
+
+    @Override
+    public void toggleWarehouseStatus(Integer id, boolean status) {
+        Warehouse warehouse = em.find(Warehouse.class, id);
+        if (warehouse != null) {
+            warehouse.setActive(status);
+            em.merge(warehouse);
+        }
+    }
+
+    @Override
+    public Warehouse getWarehouseById(Integer id) {
+        return em.find(Warehouse.class, id);
+    }
+
+    @Override
+    public List<Warehouse> getAllWarehouses() {
+        return em.createQuery("SELECT w FROM Warehouse w ORDER BY w.id DESC", Warehouse.class).getResultList();
+    }
+
+    @Override
+    public void recordMovement(Product p, Warehouse w, int qty, String type, String remark) {
+        StockMovement sm = new StockMovement();
+        sm.setProduct(p);
+        sm.setWarehouse(w);
+        sm.setQuantity(qty);
+        sm.setType(type);
+        sm.setTimestamp(LocalDateTime.now());
+        sm.setRemarks(remark);
+        em.persist(sm);
+    }
+
+    @Override
+    public List<StockMovement> getAllStockMovements() {
+        return em.createQuery("SELECT s FROM StockMovement s ORDER BY s.timestamp DESC", StockMovement.class)
+                .getResultList();
+    }
+}

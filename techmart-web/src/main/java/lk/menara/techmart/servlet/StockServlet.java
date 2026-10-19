@@ -1,0 +1,75 @@
+package lk.menara.techmart.servlet;
+
+import jakarta.ejb.EJB;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import lk.menara.techmart.core.dto.ProductDTO;
+import lk.menara.techmart.core.entity.Product;
+import lk.menara.techmart.core.entity.Warehouse;
+import lk.menara.techmart.core.entity.WarehouseStock;
+import lk.menara.techmart.core.service.ProductInterface;
+import lk.menara.techmart.core.service.StockServiceInterface;
+import lk.menara.techmart.core.service.WarehouseServiceInterface;
+
+import java.io.IOException;
+
+@WebServlet(name = "StockServlet", urlPatterns = {"/admin/stock"})
+public class StockServlet extends HttpServlet {
+
+    @EJB private StockServiceInterface stockService;
+    @EJB private ProductInterface productService;
+    @EJB private WarehouseServiceInterface warehouseService;
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        HttpSession session = req.getSession(false);
+        if (session == null || session.getAttribute("staffUser") == null) {
+            resp.sendRedirect(req.getContextPath() + "/admin/login");
+            return;
+        }
+
+        req.setAttribute("stocks", stockService.getAllStockBatches());
+        req.setAttribute("products", productService.getAllProducts());
+        req.setAttribute("warehouses", warehouseService.getAllWarehouses());
+
+        req.getRequestDispatcher("/admin/stock.jsp").forward(req, resp);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String action = req.getParameter("action");
+
+        try {
+            if ("add".equals(action)) {
+                WarehouseStock ws = new WarehouseStock();
+
+                int productId = Integer.parseInt(req.getParameter("product_id"));
+                int warehouseId = Integer.parseInt(req.getParameter("warehouse_id"));
+
+                ProductDTO pDto = productService.getProductById(productId);
+                Product productEntity = new Product();
+                productEntity.setId(pDto.getId());
+
+                Warehouse w = warehouseService.getWarehouseById(warehouseId);
+
+                ws.setProduct(productEntity);
+                ws.setWarehouse(w);
+
+                ws.setStock(Integer.parseInt(req.getParameter("stock")));
+                ws.setCostPrice(Double.parseDouble(req.getParameter("cost_price")));
+                ws.setSellingPrice(Double.parseDouble(req.getParameter("selling_price")));
+                ws.setBatchCode("BAT-" + System.currentTimeMillis());
+
+                stockService.addStockBatch(ws);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        resp.sendRedirect(req.getContextPath() + "/admin/stock");
+    }
+}

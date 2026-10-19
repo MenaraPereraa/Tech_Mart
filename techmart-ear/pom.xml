@@ -1,0 +1,72 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>lk.menara</groupId>
+        <artifactId>Tech_Mart</artifactId>
+        <version>1.0</version>
+    </parent>
+    <artifactId>techmart-ear</artifactId>
+    <packaging>ear</packaging>
+
+    <dependencies>
+        <dependency>
+            <groupId>lk.menara</groupId>
+            <artifactId>techmart-core</artifactId>
+            <version>1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>lk.menara</groupId>
+            <artifactId>techmart-ejb</artifactId>
+            <version>1.0</version>
+            <type>ejb</type>
+        </dependency>
+        <dependency>
+            <groupId>lk.menara</groupId>
+            <artifactId>techmart-web</artifactId>
+            <version>1.0</version>
+            <type>war</type>
+        </dependency>
+        <dependency>
+            <groupId>lk.menara</groupId>
+            <artifactId>techmart-payment</artifactId>
+            <version>1.0</version>
+            <type>ejb</type>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-ear-plugin</artifactId>
+                <version>3.3.0</version>
+                <configuration>
+                    <defaultLibBundleDir>lib</defaultLibBundleDir>
+                    <modules>
+                        <webModule>
+                            <groupId>lk.menara</groupId>
+                            <artifactId>techmart-web</artifactId>
+                            <contextRoot>/techmart</contextRoot>
+                        </webModule>
+                        <ejbModule>
+                            <groupId>lk.menara</groupId>
+                            <artifactId>techmart-ejb</artifactId>
+                        </ejbModule>
+
+                        <jarModule>
+                            <groupId>lk.menara</groupId>
+                            <artifactId>techmart-core</artifactId>
+                            <bundleDir>lib</bundleDir>
+                        </jarModule>
+
+                        <ejbModule>
+                            <groupId>lk.menara</groupId>
+                            <artifactId>techmart-payment</artifactId>
+                        </ejbModule>
+                    </modules>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

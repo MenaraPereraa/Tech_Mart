@@ -1,0 +1,29 @@
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+             version="3.0">
+
+    <persistence-unit name="TechMartPU" transaction-type="JTA">
+        <jta-data-source>jdbc/TechMart</jta-data-source>
+
+        <class>lk.menara.techmart.core.entity.Product</class>
+        <class>lk.menara.techmart.core.entity.Order</class>
+        <class>lk.menara.techmart.core.entity.Warehouse</class>
+        <class>lk.menara.techmart.core.entity.InventoryLog</class>
+        <class>lk.menara.techmart.core.entity.WarehouseStock</class>
+        <class>lk.menara.techmart.core.entity.User</class>
+        <class>lk.menara.techmart.core.entity.Role</class>
+        <class>lk.menara.techmart.core.entity.StockAlert</class>
+        <class>lk.menara.techmart.core.entity.CartItem</class>
+        <class>lk.menara.techmart.core.entity.Staff</class>
+        <class>lk.menara.techmart.core.entity.Category</class>
+        <class>lk.menara.techmart.core.entity.StockMovement</class>
+
+
+
+        <properties>
+            <property name="eclipselink.ddl-generation" value="none"/>
+            <property name="eclipselink.logging.level.sql" value="FINE"/>
+        </properties>
+    </persistence-unit>
+</persistence>
