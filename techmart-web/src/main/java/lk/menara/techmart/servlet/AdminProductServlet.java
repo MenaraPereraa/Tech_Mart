@@ -30,12 +30,12 @@ public class AdminProductServlet extends HttpServlet {
             throws ServletException, IOException {
 
         HttpSession session = req.getSession(false);
-        if (session == null || session.getAttribute("staffUser") == null) {
+        if (!hasAuthorizedAdminSession(session)) {
             resp.sendRedirect(req.getContextPath() + "/admin/login");
             return;
         }
 
-        req.setAttribute("products", productService.getAllProductDisplays());
+        req.setAttribute("products", productService.getAllProductDisplaysIncludingInactive());
         req.setAttribute("categories", productService.getAllCategories());
         req.getRequestDispatcher("/admin/products.jsp").forward(req, resp);
     }
@@ -128,5 +128,14 @@ public class AdminProductServlet extends HttpServlet {
         }
 
         resp.sendRedirect(req.getContextPath() + "/admin/products");
+    }
+
+    private boolean hasAuthorizedAdminSession(HttpSession session) {
+        if (session == null) return false;
+        if (session.getAttribute("staffUser") != null) return true;
+        Object role = session.getAttribute("role");
+        return role != null && ("ADMIN".equalsIgnoreCase(role.toString().trim())
+                || "SELLER".equalsIgnoreCase(role.toString().trim())
+                || "WAREHOUSE_ADMIN".equalsIgnoreCase(role.toString().trim()));
     }
 }

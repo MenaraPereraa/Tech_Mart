@@ -26,6 +26,7 @@ public class RoleSeederBean {
             insertRoleIfMissing("ADMIN");
             insertRoleIfMissing("BUYER");
             insertRoleIfMissing("SELLER");
+            insertRoleIfMissing("WAREHOUSE_ADMIN");
             System.out.println("=== Roles Seeded Successfully ===");
         } catch (Exception e) {
             System.err.println("Error while seeding roles: " + e.getMessage());

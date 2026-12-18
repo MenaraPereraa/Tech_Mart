@@ -8,6 +8,8 @@ import lk.menara.techmart.core.dto.DashboardStatsDTO;
 import lk.menara.techmart.core.service.DashboardServiceInterface;
 import lk.menara.techmart.ejb.interceptor.PerformanceInterceptor;
 
+import java.util.Locale;
+
 @Stateless
 @Interceptors(PerformanceInterceptor.class)
 public class DashboardServiceBean implements DashboardServiceInterface {
@@ -17,33 +19,53 @@ public class DashboardServiceBean implements DashboardServiceInterface {
 
     @Override
     public DashboardStatsDTO getDashboardStats() {
-        long totalProducts = (long) em.createQuery(
-                "SELECT COUNT(p) FROM Product p").getSingleResult();
+        return getDashboardStats("ADMIN");
+    }
 
-        long totalOrders = (long) em.createQuery(
-                "SELECT COUNT(o) FROM Order o").getSingleResult();
+    @Override
+    public DashboardStatsDTO getDashboardStats(String role) {
+        String normalizedRole = role == null ? "" : role.trim().toUpperCase(Locale.ROOT);
+        DashboardStatsDTO stats = new DashboardStatsDTO();
 
-        long lowStockItems = (long) em.createQuery(
-                "SELECT COUNT(p) FROM Product p WHERE p.stock < 10").getSingleResult();
+        if ("ADMIN".equals(normalizedRole) || "SELLER".equals(normalizedRole)) {
+            stats.setTotalProducts(count("SELECT COUNT(p) FROM Product p"));
+            stats.setTotalOrders(count("SELECT COUNT(o) FROM Order o"));
+            stats.setTotalRevenue(sumRevenue());
+        }
 
-        Double revenue = (Double) em.createQuery(
-                "SELECT SUM(o.quantity * o.product.price) FROM Order o WHERE o.status = 'COMPLETED'"
-        ).getSingleResult();
-        double totalRevenue = revenue != null ? revenue : 0.0;
+        if ("ADMIN".equals(normalizedRole) || "WAREHOUSE_ADMIN".equals(normalizedRole)) {
+            stats.setLowStockItems(count("SELECT COUNT(p) FROM Product p WHERE p.stock < 10"));
+            stats.setActiveWarehouses(count(
+                    "SELECT COUNT(w) FROM Warehouse w WHERE w.isActive = true"));
+            stats.setStockBatches(count("SELECT COUNT(ws) FROM WarehouseStock ws"));
+            Number stockTotal = em.createQuery(
+                            "SELECT COALESCE(SUM(ws.stock), 0) FROM WarehouseStock ws", Number.class)
+                    .getSingleResult();
+            stats.setTotalStock(stockTotal.longValue());
+        }
 
-        long pendingOrders = (long) em.createQuery(
-                "SELECT COUNT(o) FROM Order o WHERE o.status = 'PENDING'"
-        ).getSingleResult();
+        if ("ADMIN".equals(normalizedRole)) {
+            stats.setTotalUsers(count("SELECT COUNT(u) FROM User u"));
+            stats.setTotalStaff(count("SELECT COUNT(s) FROM Staff s"));
+            stats.setPendingOrders(count(
+                    "SELECT COUNT(o) FROM Order o WHERE UPPER(TRIM(o.status)) = 'PENDING'"));
+            stats.setProcessingOrders(count(
+                    "SELECT COUNT(o) FROM Order o WHERE UPPER(TRIM(o.status)) = 'PROCESSING'"));
+            stats.setCompletedOrders(count(
+                    "SELECT COUNT(o) FROM Order o WHERE UPPER(TRIM(o.status)) = 'COMPLETED'"));
+        }
+        return stats;
+    }
 
-        long processingOrders = (long) em.createQuery(
-                "SELECT COUNT(o) FROM Order o WHERE o.status = 'PROCESSING'"
-        ).getSingleResult();
+    private long count(String jpql) {
+        return ((Number) em.createQuery(jpql).getSingleResult()).longValue();
+    }
 
-        long completedOrders = (long) em.createQuery(
-                "SELECT COUNT(o) FROM Order o WHERE o.status = 'COMPLETED'"
-        ).getSingleResult();
-
-        return new DashboardStatsDTO(totalProducts, totalOrders, lowStockItems,
-                totalRevenue, pendingOrders, completedOrders, processingOrders);
+    private double sumRevenue() {
+        Number revenue = em.createQuery(
+                        "SELECT COALESCE(SUM(o.quantity * o.product.price), 0) FROM Order o " +
+                                "WHERE UPPER(TRIM(o.status)) = 'COMPLETED'", Number.class)
+                .getSingleResult();
+        return revenue.doubleValue();
     }
 }

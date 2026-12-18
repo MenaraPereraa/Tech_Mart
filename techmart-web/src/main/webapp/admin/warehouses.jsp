@@ -1,5 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<c:set var="staffRole" value="${fn:toUpperCase(fn:trim(sessionScope.role))}" scope="page"/>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,15 +32,23 @@
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
-                <span class="text-xs">Search warehouses…</span>
+                <input type="search" data-list-search="warehouses" placeholder="Search warehouses…"
+                       class="bg-transparent text-xs text-white outline-none w-full placeholder-slate-400"/>
             </div>
-            <button onclick="openModal('addModal')"
-                    class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-semibold text-sm transition shadow-lg shadow-indigo-600/30">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                </svg>
-                Add Warehouse
-            </button>
+            <c:choose>
+                <c:when test="${staffRole eq 'ADMIN'}">
+                    <span class="inline-flex items-center px-3 py-2 rounded-xl bg-amber-100 text-amber-700 text-xs font-bold">Read-only</span>
+                </c:when>
+                <c:otherwise>
+                    <button onclick="openModal('addModal')"
+                            class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-semibold text-sm transition shadow-lg shadow-indigo-600/30">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        Add Warehouse
+                    </button>
+                </c:otherwise>
+            </c:choose>
         </div>
     </header>
 
@@ -107,29 +117,32 @@
             </div>
         </c:if>
 
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div data-list-page="warehouses" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
                     <h2 class="font-bold text-slate-900">Your Warehouses</h2>
-                    <p class="text-xs text-slate-400 mt-0.5">${warehouses.size()} location<c:if test="${warehouses.size() != 1}">s</c:if> registered</p>
+                    <p class="text-xs text-slate-400 mt-0.5" data-list-count="warehouses">${warehouses.size()} location<c:if test="${warehouses.size() != 1}">s</c:if> registered</p>
                 </div>
                 <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-                    <button class="px-3 py-1.5 text-xs font-semibold bg-white text-slate-700 rounded-lg shadow-sm">All</button>
-                    <button class="px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-700 transition rounded-lg">Active</button>
-                    <button class="px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-700 transition rounded-lg">Inactive</button>
+                    <button type="button" data-list-filter="warehouses" data-filter-field="status" data-filter-value="all" aria-pressed="true" class="px-3 py-1.5 text-xs font-semibold bg-white text-slate-700 rounded-lg shadow-sm">All</button>
+                    <button type="button" data-list-filter="warehouses" data-filter-field="status" data-filter-value="active" aria-pressed="false" class="px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-700 transition rounded-lg">Active</button>
+                    <button type="button" data-list-filter="warehouses" data-filter-field="status" data-filter-value="inactive" aria-pressed="false" class="px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-700 transition rounded-lg">Inactive</button>
                 </div>
             </div>
 
             <c:choose>
                 <c:when test="${empty warehouses}">
-                    <div class="text-center py-24">
+                    <div data-list-empty class="text-center py-24">
                         <div class="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
                             <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/>
                             </svg>
                         </div>
                         <p class="text-slate-700 font-semibold">No warehouses yet</p>
-                        <p class="text-slate-400 text-sm mt-1 mb-5">Add your first warehouse to start managing inventory.</p>
+                        <p class="text-slate-400 text-sm mt-1 mb-5">
+                            ${staffRole eq 'ADMIN' ? 'Warehouse locations will appear here once they are configured.' : 'Add your first warehouse to start managing inventory.'}
+                        </p>
+                        <c:if test="${staffRole ne 'ADMIN'}">
                         <button onclick="openModal('addModal')"
                                 class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition shadow-lg shadow-indigo-600/20">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -137,9 +150,11 @@
                             </svg>
                             Add Warehouse
                         </button>
+                        </c:if>
                     </div>
                 </c:when>
                 <c:otherwise>
+                    <div data-list-empty class="hidden py-8 text-center text-slate-500">No warehouses available.</div>
                     <table class="w-full text-sm">
                         <thead>
                         <tr class="bg-slate-50 border-b border-slate-200">
@@ -147,12 +162,13 @@
                             <th class="px-6 py-3.5 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Warehouse</th>
                             <th class="px-6 py-3.5 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Location</th>
                             <th class="px-6 py-3.5 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Status</th>
-                            <th class="px-6 py-3.5 text-right text-xs font-bold text-slate-400 uppercase tracking-wider">Actions</th>
+                            <th class="px-6 py-3.5 text-right text-xs font-bold text-slate-400 uppercase tracking-wider">${staffRole eq 'ADMIN' ? 'Access' : 'Actions'}</th>
                         </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                         <c:forEach var="w" items="${warehouses}">
-                            <tr class="hover:bg-slate-50/70 transition">
+                            <tr data-list-item data-search="${w.id} ${fn:escapeXml(w.name)} ${fn:escapeXml(w.location)}"
+                                data-status="${w.active ? 'active' : 'inactive'}" class="hover:bg-slate-50/70 transition">
                                 <td class="px-6 py-4">
                                     <span class="font-mono text-xs bg-slate-100 text-slate-500 px-2 py-1 rounded-lg">#${w.id}</span>
                                 </td>
@@ -192,6 +208,13 @@
                                     </c:choose>
                                 </td>
                                 <td class="px-6 py-4">
+                                    <c:choose>
+                                        <c:when test="${staffRole eq 'ADMIN'}">
+                                            <div class="text-right">
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-100 text-amber-700 text-xs font-bold">Read-only</span>
+                                            </div>
+                                        </c:when>
+                                        <c:otherwise>
                                     <div class="flex items-center justify-end gap-2 transition">
                                         <button onclick="openEditModal(${w.id}, '${w.name}', '${w.location}')"
                                                 class="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 px-3 py-1.5 rounded-lg transition">
@@ -216,11 +239,26 @@
                                             </button>
                                         </form>
                                     </div>
+                                        </c:otherwise>
+                                    </c:choose>
                                 </td>
                             </tr>
                         </c:forEach>
                         </tbody>
                     </table>
+                    <div data-list-no-results class="hidden py-8 text-center text-slate-500">No warehouses match your search or filter.</div>
+                    <div data-list-pagination class="px-6 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <label class="text-sm text-slate-500">Rows per page:
+                            <select data-list-page-size class="ml-1 border border-slate-200 rounded-lg px-2 py-1.5 bg-white">
+                                <option value="10">10</option><option value="25">25</option><option value="50">50</option>
+                            </select>
+                        </label>
+                        <div class="flex items-center gap-3">
+                            <button type="button" data-page-action="prev" class="px-3 py-1.5 border border-slate-200 rounded-lg disabled:opacity-40">Previous</button>
+                            <span data-page-info class="text-sm text-slate-600 min-w-12 text-center"></span>
+                            <button type="button" data-page-action="next" class="px-3 py-1.5 border border-slate-200 rounded-lg disabled:opacity-40">Next</button>
+                        </div>
+                    </div>
                 </c:otherwise>
             </c:choose>
         </div>
@@ -228,6 +266,7 @@
     </div>
 </main>
 
+<c:if test="${staffRole ne 'ADMIN'}">
 <%-- Add Warehouse Modal --%>
 <div id="addModal" class="hidden fixed inset-0 bg-[#0f1629]/70 backdrop-blur-sm z-50 items-center justify-center">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
@@ -329,6 +368,8 @@
     </div>
 </div>
 
+ </c:if>
+
 <script>
     function openModal(id) {
         document.getElementById(id).classList.remove('hidden');
@@ -350,6 +391,7 @@
         });
     });
 </script>
+<script src="${pageContext.request.contextPath}/js/list-tools.js"></script>
 
 </body>
 </html>

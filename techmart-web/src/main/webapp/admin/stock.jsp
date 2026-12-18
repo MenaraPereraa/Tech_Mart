@@ -1,6 +1,8 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<c:set var="staffRole" value="${fn:toUpperCase(fn:trim(sessionScope.role))}" scope="page"/>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,16 +24,44 @@
             <p class="text-xs font-bold text-indigo-600 uppercase tracking-widest mb-1">Management</p>
             <h1 class="text-2xl font-bold text-slate-900">Stocks & Inventory</h1>
         </div>
-        <button onclick="openOffcanvas()"
-                class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition shadow-lg shadow-indigo-600/20">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-            </svg>
-            Inbound Stock (GRN)
-        </button>
+        <c:choose>
+            <c:when test="${staffRole eq 'ADMIN'}">
+                <span class="inline-flex items-center px-3 py-2 rounded-xl bg-amber-100 text-amber-700 text-xs font-bold">Read-only</span>
+            </c:when>
+            <c:otherwise>
+                <button onclick="openOffcanvas()"
+                        class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition shadow-lg shadow-indigo-600/20">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Inbound Stock (GRN)
+                </button>
+            </c:otherwise>
+        </c:choose>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="flex flex-col sm:flex-row gap-3 mb-4">
+        <input type="search" data-list-search="inventory" placeholder="Search batch, product, or warehouse…"
+               class="w-full sm:max-w-sm px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500"/>
+        <select data-list-filter="inventory" data-filter-field="warehouse"
+                class="px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">All Warehouses</option>
+            <c:forEach var="w" items="${warehouses}">
+                <option value="${w.id}">${w.name}</option>
+            </c:forEach>
+        </select>
+        <select data-list-filter="inventory" data-filter-field="stocklevel"
+                class="px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">All Stock Levels</option>
+            <option value="low">Low (under 10)</option>
+            <option value="normal">Normal</option>
+        </select>
+    </div>
+
+    <div data-list-page="inventory" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-3 border-b border-slate-100">
+            <p data-list-count="inventory" class="text-sm text-slate-500">${stocks.size()} stock batches</p>
+        </div>
         <table class="w-full text-sm" id="stockTable">
             <thead>
             <tr class="bg-slate-50 border-b border-slate-100">
@@ -43,18 +73,41 @@
             </thead>
             <tbody class="divide-y divide-slate-100">
             <c:forEach var="s" items="${stocks}">
-                <tr class="stock-row">
-                    <td class="px-6 py-4 font-mono text-xs font-bold text-indigo-600">${s.batchCode}</td>
+                <tr data-list-item data-search="${fn:escapeXml(s.batchCode)} ${fn:escapeXml(s.product.title)} ${fn:escapeXml(s.warehouse.name)} ${s.stock}"
+                    data-warehouse="${s.warehouse.id}" data-stocklevel="${s.stock lt 10 ? 'low' : 'normal'}" class="stock-row">
+                    <td class="px-6 py-4 font-mono text-xs font-bold text-indigo-600">
+                        <c:choose>
+                            <c:when test="${not empty s.batchCode}">${fn:escapeXml(s.batchCode)}</c:when>
+                            <c:otherwise><span class="text-amber-600">PENDING BACKFILL</span></c:otherwise>
+                        </c:choose>
+                    </td>
                     <td class="px-6 py-4 font-semibold text-slate-900">${s.product.title}</td>
                     <td class="px-6 py-4 text-slate-500">${s.warehouse.name}</td>
                     <td class="px-6 py-4 font-bold">${s.stock} units</td>
                 </tr>
             </c:forEach>
+            <tr data-list-empty>
+                <td colspan="4" class="px-6 py-16 text-center text-slate-500">No stock batches available.</td>
+            </tr>
             </tbody>
         </table>
+        <div data-list-no-results class="hidden py-8 text-center text-slate-500">No stock batches match your search or filters.</div>
+        <div data-list-pagination class="px-6 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <label class="text-sm text-slate-500">Rows per page:
+                <select data-list-page-size class="ml-1 border border-slate-200 rounded-lg px-2 py-1.5 bg-white">
+                    <option value="10">10</option><option value="25">25</option><option value="50">50</option>
+                </select>
+            </label>
+            <div class="flex items-center gap-3">
+                <button type="button" data-page-action="prev" class="px-3 py-1.5 border border-slate-200 rounded-lg disabled:opacity-40">Previous</button>
+                <span data-page-info class="text-sm text-slate-600 min-w-12 text-center"></span>
+                <button type="button" data-page-action="next" class="px-3 py-1.5 border border-slate-200 rounded-lg disabled:opacity-40">Next</button>
+            </div>
+        </div>
     </div>
 </main>
 
+<c:if test="${staffRole ne 'ADMIN'}">
 <div id="offcanvas-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300" onclick="closeOffcanvas()"></div>
 
 <div id="offcanvas-panel" class="fixed inset-y-0 right-0 w-[440px] bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
@@ -124,6 +177,7 @@
         </button>
     </div>
 </div>
+ </c:if>
 
 <script>
     function openOffcanvas() {
@@ -139,5 +193,6 @@
         setTimeout(() => document.getElementById('offcanvas-overlay').classList.add('hidden'), 300);
     }
 </script>
+<script src="${pageContext.request.contextPath}/js/list-tools.js"></script>
 </body>
 </html>

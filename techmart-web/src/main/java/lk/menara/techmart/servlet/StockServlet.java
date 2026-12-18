@@ -27,7 +27,7 @@ public class StockServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         HttpSession session = req.getSession(false);
-        if (session == null || session.getAttribute("staffUser") == null) {
+        if (!hasAuthorizedAdminSession(session)) {
             resp.sendRedirect(req.getContextPath() + "/admin/login");
             return;
         }
@@ -62,7 +62,7 @@ public class StockServlet extends HttpServlet {
                 ws.setStock(Integer.parseInt(req.getParameter("stock")));
                 ws.setCostPrice(Double.parseDouble(req.getParameter("cost_price")));
                 ws.setSellingPrice(Double.parseDouble(req.getParameter("selling_price")));
-                ws.setBatchCode("BAT-" + System.currentTimeMillis());
+                // Batch-code generation is enforced again in StockService and WarehouseStock.
 
                 stockService.addStockBatch(ws);
             }
@@ -71,5 +71,14 @@ public class StockServlet extends HttpServlet {
         }
 
         resp.sendRedirect(req.getContextPath() + "/admin/stock");
+    }
+
+    private boolean hasAuthorizedAdminSession(HttpSession session) {
+        if (session == null) return false;
+        if (session.getAttribute("staffUser") != null) return true;
+        Object role = session.getAttribute("role");
+        return role != null && ("ADMIN".equalsIgnoreCase(role.toString().trim())
+                || "SELLER".equalsIgnoreCase(role.toString().trim())
+                || "WAREHOUSE_ADMIN".equalsIgnoreCase(role.toString().trim()));
     }
 }

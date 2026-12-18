@@ -1,5 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<c:set var="staffRole" value="${not empty sessionScope.role ? fn:toUpperCase(fn:trim(sessionScope.role)) : ''}"/>
 
 <aside class="fixed inset-y-0 left-0 bg-[#0f1629] w-64 flex flex-col z-50 shadow-xl">
 
@@ -11,7 +13,6 @@
             </svg>
         </div>
         <span class="font-bold text-lg text-white tracking-tight">TechMart</span>
-        <span class="ml-auto text-xs bg-indigo-500/20 text-indigo-300 font-semibold px-2 py-0.5 rounded-full border border-indigo-500/30">Seller</span>
     </div>
 
     <nav class="flex-grow overflow-y-auto px-3 py-5 space-y-1">
@@ -31,6 +32,7 @@
             <p class="px-3 text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">My Store</p>
         </div>
 
+        <c:if test="${staffRole == 'ADMIN' or staffRole == 'SELLER'}">
         <a href="${pageContext.request.contextPath}/admin/products"
            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
           ${pageContext.request.servletPath.contains('products') ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-white/8 hover:text-white'}">
@@ -39,7 +41,9 @@
             </svg>
             My Products
         </a>
+        </c:if>
 
+        <c:if test="${staffRole == 'ADMIN' or staffRole == 'WAREHOUSE_ADMIN'}">
         <a href="${pageContext.request.contextPath}/admin/warehouses"
            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
                   ${pageContext.request.servletPath.contains('warehouses') ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-white/8 hover:text-white'}">
@@ -48,7 +52,9 @@
             </svg>
             Warehouses
         </a>
+        </c:if>
 
+        <c:if test="${staffRole == 'ADMIN' or staffRole == 'WAREHOUSE_ADMIN'}">
         <a href="${pageContext.request.contextPath}/admin/audit-logs"
            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
                   ${pageContext.request.servletPath.contains('audit-logs') ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-white/8 hover:text-white'}">
@@ -57,7 +63,9 @@
             </svg>
             Audit Logs
         </a>
+        </c:if>
 
+        <c:if test="${staffRole == 'ADMIN' or staffRole == 'SELLER' or staffRole == 'WAREHOUSE_ADMIN'}">
         <a href="${pageContext.request.contextPath}/admin/stock"
            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
                   ${pageContext.request.servletPath.contains('stocks') ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-white/8 hover:text-white'}">
@@ -66,7 +74,9 @@
             </svg>
             Stock & Inventory
         </a>
+        </c:if>
 
+        <c:if test="${staffRole == 'ADMIN' or staffRole == 'SELLER'}">
         <div class="pt-4 pb-1">
             <p class="px-3 text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">Sales</p>
         </div>
@@ -83,6 +93,18 @@
             </c:if>
         </a>
 
+        </c:if>
+
+        <c:if test="${staffRole == 'ADMIN'}">
+        <a href="${pageContext.request.contextPath}/admin/staff"
+           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
+                  ${pageContext.request.servletPath.contains('staff') ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' : 'text-slate-400 hover:bg-white/8 hover:text-white'}">
+            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+            Staff Management
+        </a>
+
         <div class="pt-4 pb-1">
             <p class="px-3 text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">System</p>
         </div>
@@ -95,6 +117,7 @@
             </svg>
             System Health (NFR)
         </a>
+        </c:if>
 
     </nav>
 
@@ -102,20 +125,25 @@
         <div class="flex items-center gap-3 px-1">
             <div class="w-9 h-9 rounded-full bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center flex-shrink-0">
                 <span class="text-indigo-300 font-bold text-sm">
-                    <%
-                        // නමේ මුල් අකුර ලබා ගැනීම
-                        String username = (String) session.getAttribute("username");
-                        if (username != null && !username.isEmpty()) {
-                            out.print(username.substring(0, 1).toUpperCase());
-                        } else { out.print("A"); }
-                    %>
+                    <c:choose>
+                        <c:when test="${not empty sessionScope.username}">${fn:toUpperCase(fn:substring(sessionScope.username, 0, 1))}</c:when>
+                        <c:otherwise>U</c:otherwise>
+                    </c:choose>
                 </span>
             </div>
             <div class="min-w-0">
                 <p class="text-sm font-semibold text-white truncate">
-                    ${sessionScope.username != null ? sessionScope.username : 'Administrator'}
+                    ${not empty sessionScope.username ? fn:escapeXml(sessionScope.username) : 'User'}
                 </p>
-                <p class="text-xs text-slate-500">System Admin</p>
+                <p class="text-xs text-slate-500">
+                    <c:choose>
+                        <c:when test="${staffRole == 'WAREHOUSE_ADMIN'}">Warehouse Admin</c:when>
+                        <c:when test="${staffRole == 'SELLER'}">Seller</c:when>
+                        <c:when test="${staffRole == 'ADMIN'}">Administrator</c:when>
+                        <c:when test="${staffRole == 'BUYER'}">Buyer</c:when>
+                        <c:otherwise>Staff</c:otherwise>
+                    </c:choose>
+                </p>
             </div>
         </div>
 

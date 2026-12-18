@@ -1,5 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<c:set var="staffRole" value="${fn:toUpperCase(fn:trim(sessionScope.role))}" scope="page"/>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,18 +31,21 @@
     </div>
     <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-64 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-400 transition">
       <i class="bi bi-search text-slate-400 text-sm"></i>
-      <input id="searchInput" type="text" placeholder="Search orders…"
+      <input data-list-search="admin-orders" type="search" placeholder="Search orders…"
              class="bg-transparent text-sm text-slate-700 outline-none w-full placeholder-slate-400"
-             oninput="filterTable()"/>
+             />
     </div>
-    <select id="statusFilter" onchange="filterTable()"
+    <select data-list-filter="admin-orders" data-filter-field="status"
             class="text-sm border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-slate-700 outline-none focus:ring-2 focus:ring-blue-500 transition">
       <option value="">All Statuses</option>
-      <option value="Pending">Pending</option>
-      <option value="Processing">Processing</option>
-      <option value="Completed">Completed</option>
-      <option value="Paid">Paid</option>
+      <option value="PENDING">Pending</option>
+      <option value="PROCESSING">Processing</option>
+      <option value="COMPLETED">Completed</option>
+      <option value="PAID">Paid</option>
     </select>
+    <c:if test="${staffRole eq 'ADMIN'}">
+      <span class="inline-flex items-center px-3 py-2 rounded-xl bg-amber-100 text-amber-700 text-xs font-bold">Read-only</span>
+    </c:if>
   </header>
 
   <div class="p-8 flex-1">
@@ -91,11 +96,11 @@
       </div>
     </c:if>
 
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div data-list-page="admin-orders" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
 
       <div class="px-6 py-4 border-b border-slate-100">
         <h2 class="font-bold text-slate-900">All Orders</h2>
-        <p class="text-xs text-slate-400 mt-0.5" id="row-count">${orders.size()} orders</p>
+        <p class="text-xs text-slate-400 mt-0.5" data-list-count="admin-orders">${orders.size()} orders</p>
       </div>
 
       <table class="w-full text-sm" id="ordersTable">
@@ -110,8 +115,8 @@
         </thead>
         <tbody class="divide-y divide-slate-100" id="tableBody">
         <c:forEach var="o" items="${orders}">
-          <tr class="hover:bg-slate-50/70 transition order-row"
-              data-customer="${o.customerName}" data-product="${o.productName}" data-status="${o.status}">
+          <tr data-list-item data-search="${o.id} ${fn:escapeXml(o.customerName)} ${fn:escapeXml(o.customerEmail)} ${fn:escapeXml(o.productName)} ${fn:escapeXml(o.deliveryAddress)} ${fn:escapeXml(o.status)}"
+              data-status="${fn:escapeXml(fn:toUpperCase(o.status))}" class="hover:bg-slate-50/70 transition order-row">
             <td class="px-6 py-4">
               <span class="font-mono text-xs bg-slate-100 text-indigo-600 font-bold px-2 py-1 rounded-lg">#${o.id}</span>
             </td>
@@ -132,6 +137,13 @@
                                     </span>
                 </c:when>
                 <c:when test="${o.status == 'Processing' or o.status == 'PROCESSING' or o.status == 'Paid' or o.status == 'PAID'}">
+                  <c:choose>
+                    <c:when test="${staffRole eq 'ADMIN'}">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-blue-700">
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>${o.status}
+                      </span>
+                    </c:when>
+                    <c:otherwise>
                   <button type="button"
                           onclick="openCompleteModal('${o.id}', '${o.productName}', '${o.customerName}')"
                           class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-blue-700 hover:bg-blue-200 transition cursor-pointer"
@@ -139,6 +151,8 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>${o.status}
                     <i class="bi bi-arrow-right-circle ml-1"></i>
                   </button>
+                    </c:otherwise>
+                  </c:choose>
                 </c:when>
                 <c:when test="${o.status == 'Completed' or o.status == 'COMPLETED'}">
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700">
@@ -155,7 +169,7 @@
           </tr>
         </c:forEach>
         <c:if test="${empty orders}">
-          <tr>
+          <tr data-list-empty>
             <td colspan="5" class="px-6 py-20 text-center">
               <div class="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
                 <i class="bi bi-bag-x text-2xl text-slate-300"></i>
@@ -168,14 +182,27 @@
         </tbody>
       </table>
 
-      <div id="noResults" class="hidden py-12 text-center text-slate-400 text-sm">
+      <div data-list-no-results class="hidden py-12 text-center text-slate-400 text-sm">
         <i class="bi bi-search text-2xl mb-2 block"></i>
         No orders match your search.
+      </div>
+      <div data-list-pagination class="px-6 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <label class="text-sm text-slate-500">Rows per page:
+          <select data-list-page-size class="ml-1 border border-slate-200 rounded-lg px-2 py-1.5 bg-white">
+            <option value="10">10</option><option value="25">25</option><option value="50">50</option>
+          </select>
+        </label>
+        <div class="flex items-center gap-3">
+          <button type="button" data-page-action="prev" class="px-3 py-1.5 border border-slate-200 rounded-lg disabled:opacity-40">Previous</button>
+          <span data-page-info class="text-sm text-slate-600 min-w-12 text-center"></span>
+          <button type="button" data-page-action="next" class="px-3 py-1.5 border border-slate-200 rounded-lg disabled:opacity-40">Next</button>
+        </div>
       </div>
     </div>
   </div>
 </main>
 
+<c:if test="${staffRole ne 'ADMIN'}">
 <div id="complete-modal" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center hidden">
   <div class="bg-white rounded-2xl p-6 w-96 shadow-xl">
     <div class="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -199,6 +226,7 @@
     </form>
   </div>
 </div>
+ </c:if>
 
 <script>
   function openCompleteModal(id, product, customer) {
@@ -213,22 +241,7 @@
     document.getElementById('complete-modal').classList.add('hidden');
   }
 
-  function filterTable() {
-    const q = document.getElementById('searchInput').value.toLowerCase();
-    const status = document.getElementById('statusFilter').value.toLowerCase();
-    const rows = document.querySelectorAll('.order-row');
-    let visible = 0;
-    rows.forEach(row => {
-      const matchText = row.dataset.customer.toLowerCase().includes(q) ||
-              row.dataset.product.toLowerCase().includes(q);
-      const matchStatus = !status || row.dataset.status.toLowerCase() === status;
-      const show = matchText && matchStatus;
-      row.classList.toggle('hidden', !show);
-      if (show) visible++;
-    });
-    document.getElementById('row-count').innerText = visible + ' order' + (visible !== 1 ? 's' : '');
-    document.getElementById('noResults').classList.toggle('hidden', visible > 0);
-  }
 </script>
+<script src="${pageContext.request.contextPath}/js/list-tools.js"></script>
 </body>
 </html>

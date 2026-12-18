@@ -22,6 +22,7 @@ public interface ProductInterface {
 
     List<Product> getAllProducts();
     List<ProductDTO> getAllProductDisplays();
+    List<ProductDTO> getAllProductDisplaysIncludingInactive();
     List<Category> getAllCategories();
     Category getCategoryById(Integer id);
 

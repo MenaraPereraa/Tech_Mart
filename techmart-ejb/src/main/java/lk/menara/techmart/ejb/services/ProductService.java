@@ -153,6 +153,19 @@ public class ProductService implements ProductInterface {
                 "SELECT p FROM Product p WHERE p.isActive = true ORDER BY p.id DESC",
                 Product.class).getResultList();
 
+        return convertToDTOs(products);
+    }
+
+    @Override
+    public List<ProductDTO> getAllProductDisplaysIncludingInactive() {
+        List<Product> products = em.createQuery(
+                "SELECT p FROM Product p ORDER BY p.id DESC",
+                Product.class).getResultList();
+
+        return convertToDTOs(products);
+    }
+
+    private List<ProductDTO> convertToDTOs(List<Product> products) {
         List<ProductDTO> dtoList = new ArrayList<>();
         for (Product p : products) dtoList.add(convertToDTO(p));
         return dtoList;

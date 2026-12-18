@@ -36,11 +36,18 @@ public class CartServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        HttpSession session = req.getSession(false);
+        Object role = session != null ? session.getAttribute("role") : null;
+        if (session == null || session.getAttribute("user") == null
+                || role == null || !"BUYER".equals(role.toString().trim().toUpperCase(java.util.Locale.ROOT))) {
+            res.sendRedirect(req.getContextPath() + "/SignIn.jsp");
+            return;
+        }
+
         String action = req.getParameter("action");
         if (action != null) action = action.trim();
 
         if ("view".equals(action)) {
-            HttpSession session = req.getSession();
             session.setAttribute("cartItemsList", cartBean.getCartItems());
             session.setAttribute("cartTotalItems", cartBean.getTotalItems());
             session.setAttribute("cartTotalPrice", cartBean.getTotalPrice());
@@ -52,7 +59,6 @@ public class CartServlet extends HttpServlet {
         res.setCharacterEncoding("UTF-8");
 
         String productIdStr = req.getParameter("productId");
-        HttpSession session = req.getSession();
         User user = (User) session.getAttribute("user");
         Map<String, Object> responseMap = new HashMap<>();
 

@@ -7,5 +7,5 @@ import lk.menara.techmart.core.dto.DashboardStatsDTO;
 @Local
 public interface DashboardServiceInterface {
     DashboardStatsDTO getDashboardStats();
-
+    DashboardStatsDTO getDashboardStats(String role);
 }

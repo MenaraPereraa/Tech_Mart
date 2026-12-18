@@ -11,6 +11,11 @@ public class DashboardStatsDTO implements Serializable {
     private long pendingOrders;
     private long completedOrders;
     private long processingOrders;
+    private long totalUsers;
+    private long totalStaff;
+    private long activeWarehouses;
+    private long stockBatches;
+    private long totalStock;
 
     public DashboardStatsDTO() {}
 
@@ -46,4 +51,19 @@ public class DashboardStatsDTO implements Serializable {
 
     public long getProcessingOrders() { return processingOrders; }
     public void setProcessingOrders(long processingOrders) { this.processingOrders = processingOrders; }
+
+    public long getTotalUsers() { return totalUsers; }
+    public void setTotalUsers(long totalUsers) { this.totalUsers = totalUsers; }
+
+    public long getTotalStaff() { return totalStaff; }
+    public void setTotalStaff(long totalStaff) { this.totalStaff = totalStaff; }
+
+    public long getActiveWarehouses() { return activeWarehouses; }
+    public void setActiveWarehouses(long activeWarehouses) { this.activeWarehouses = activeWarehouses; }
+
+    public long getStockBatches() { return stockBatches; }
+    public void setStockBatches(long stockBatches) { this.stockBatches = stockBatches; }
+
+    public long getTotalStock() { return totalStock; }
+    public void setTotalStock(long totalStock) { this.totalStock = totalStock; }
 }

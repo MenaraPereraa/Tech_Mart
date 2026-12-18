@@ -1,6 +1,7 @@
 package lk.menara.techmart.servlet;
 
 import jakarta.ejb.EJB;
+import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -24,6 +25,9 @@ public class LoginServlet extends HttpServlet {
     @EJB
     private UserServiceBean userService;
 
+    @Inject
+    private CartBean cartBean;
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         resp.sendRedirect(req.getContextPath() + "/SignIn.jsp");
@@ -44,22 +48,23 @@ public class LoginServlet extends HttpServlet {
             User user = userService.login(email, password);
             if (user != null) {
                 HttpSession session = req.getSession(true);
-
-                CartBean cartBean = (CartBean) session.getAttribute("cartBean");
-                if (cartBean == null) {
-                    cartBean = new CartBean();
-                    session.setAttribute("cartBean", cartBean);
-                }
+                session.removeAttribute("cartBean");
 
                 session.setAttribute("user", user);
-                session.setAttribute("role", (user.getRole() != null) ? user.getRole().getRoleName() : "USER");
+                session.setAttribute("username", user.getUsername());
+
+                String role = user.getRole() != null && user.getRole().getRoleName() != null
+                        ? user.getRole().getRoleName().trim().toUpperCase(java.util.Locale.ROOT)
+                        : "BUYER";
+                session.setAttribute("role", role);
+                session.removeAttribute("staffUser");
 
                 List<CartItem> dbCartItems = userService.getDbCartItems(user.getId());
                 if (dbCartItems != null) {
                     cartBean.loadCartFromDatabaseList(dbCartItems);
                 }
 
-                if ("ADMIN".equals(user.getRole().getRoleName())) {
+                if ("ADMIN".equals(role)) {
                     resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
                 } else {
                     resp.sendRedirect(req.getContextPath() + "/index");

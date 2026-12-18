@@ -25,6 +25,7 @@ public class AllProductsServlet extends HttpServlet {
         List<ProductDTO> allProducts = productService.getAllProductDisplays();
 
         req.setAttribute("products", allProducts);
+        req.setAttribute("categories", productService.getAllCategories());
 
         req.getRequestDispatcher("/all-products.jsp")
                 .forward(req, resp);

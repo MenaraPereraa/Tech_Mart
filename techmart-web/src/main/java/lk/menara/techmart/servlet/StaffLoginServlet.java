@@ -39,8 +39,25 @@ public class StaffLoginServlet extends HttpServlet {
 
         if (staff != null) {
             HttpSession session = req.getSession(true);
-            session.setAttribute("staffUser", staff);
+            String role = staff.getRole() != null && staff.getRole().getRoleName() != null
+                    ? staff.getRole().getRoleName().trim().toUpperCase(java.util.Locale.ROOT)
+                    : "";
 
+            session.setAttribute("staffUser", staff);
+            session.setAttribute("username", staff.getUsername());
+            session.setAttribute("role", role);
+            session.removeAttribute("user");
+
+            if ("SELLER".equals(role)) {
+                session.setAttribute("sellerId", staff.getId());
+                session.removeAttribute("warehouseId");
+            } else if ("WAREHOUSE_ADMIN".equals(role)) {
+                session.removeAttribute("warehouseId");
+                session.removeAttribute("sellerId");
+            } else {
+                session.removeAttribute("sellerId");
+                session.removeAttribute("warehouseId");
+            }
 
             resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
 

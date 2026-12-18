@@ -17,4 +17,5 @@ public interface WarehouseServiceInterface {
 
     void recordMovement(Product p, Warehouse w, int qty, String type, String remark);
     List<StockMovement> getAllStockMovements();
+    List<StockMovement> getRecentStockMovements(int maxResults);
 }

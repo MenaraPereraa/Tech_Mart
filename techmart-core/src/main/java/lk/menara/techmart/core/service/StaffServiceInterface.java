@@ -6,4 +6,5 @@ import lk.menara.techmart.core.entity.Staff;
 @Local
 public interface StaffServiceInterface {
     Staff authenticate(String username, String password);
+    java.util.List<Staff> getAllStaff();
 }

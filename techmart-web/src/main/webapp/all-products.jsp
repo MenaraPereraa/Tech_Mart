@@ -11,8 +11,9 @@
             <p class="text-slate-500 mt-2">Browse through our entire collection of premium gadgets.</p>
         </div>
 
+        <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
         <div class="relative w-full md:w-96">
-            <input type="text" id="searchInput" onkeyup="filterProducts()" placeholder="Search products..."
+            <input type="search" data-list-search="store-products" placeholder="Search products..."
                    class="w-full pl-12 pr-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none transition shadow-sm">
             <svg class="absolute left-4 top-3.5 h-5 w-5 text-slate-400" fill="none" stroke="currentColor"
                  viewBox="0 0 24 24">
@@ -20,17 +21,29 @@
                       d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
             </svg>
         </div>
+            <select data-list-filter="store-products" data-filter-field="category"
+                    class="w-full sm:w-48 px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none transition shadow-sm">
+                <option value="">All Categories</option>
+                <c:forEach var="category" items="${categories}">
+                    <option value="${fn:escapeXml(category.name)}">${category.name}</option>
+                </c:forEach>
+            </select>
+            <select data-list-filter="store-products" data-filter-field="stockstatus"
+                    class="w-full sm:w-44 px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none transition shadow-sm">
+                <option value="">All Stock</option>
+                <option value="available">In Stock</option>
+                <option value="out-of-stock">Out of Stock</option>
+            </select>
+        </div>
     </div>
 
-    <c:if test="${empty products}">
-        <div class="text-center py-20">
-            <p class="text-slate-500 text-xl">No products available at the moment.</p>
-        </div>
-    </c:if>
-
+    <div data-list-page="store-products">
     <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <c:forEach var="p" items="${products}">
-            <div class="product-card bg-white rounded-2xl border border-slate-200 hover:border-indigo-300 hover:shadow-xl transition-all duration-300 group overflow-hidden flex flex-col ${p.stock == 0 ? 'opacity-70 grayscale-[0.4]' : ''}">
+            <div data-list-item data-search="${fn:escapeXml(p.title)} ${fn:escapeXml(p.brand)} ${fn:escapeXml(p.model)} ${fn:escapeXml(p.categoryName)}"
+                 data-category="${fn:escapeXml(p.categoryName)}"
+                 data-stockstatus="${p.stock == 0 ? 'out-of-stock' : 'available'}"
+                 class="product-card bg-white rounded-2xl border border-slate-200 hover:border-indigo-300 hover:shadow-xl transition-all duration-300 group overflow-hidden flex flex-col ${p.stock == 0 ? 'opacity-70 grayscale-[0.4]' : ''}">
 
                 <div class="relative h-48 overflow-hidden bg-slate-100">
                     <img src="${pageContext.request.contextPath}/uploads/products/${p.imagePath}"
@@ -112,30 +125,31 @@
         </c:forEach>
     </div>
 
-    <div id="noResults" class="hidden text-center py-16">
+    <div data-list-empty class="text-center py-20">
+        <p class="text-slate-500 text-xl">No products available at the moment.</p>
+    </div>
+    <div data-list-no-results class="hidden text-center py-16">
         <p class="text-slate-500 text-lg">No products match your search.</p>
+    </div>
+    <div data-list-pagination class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p data-list-count="store-products" class="text-sm text-slate-500"></p>
+        <div class="flex items-center gap-3">
+            <label class="text-sm text-slate-500">Rows:
+                <select data-list-page-size class="ml-1 border border-slate-200 rounded-lg px-2 py-1.5 bg-white">
+                    <option value="10">10</option><option value="25">25</option><option value="50">50</option>
+                </select>
+            </label>
+            <button type="button" data-page-action="prev" class="px-3 py-1.5 border border-slate-200 rounded-lg disabled:opacity-40">Previous</button>
+            <span data-page-info class="text-sm text-slate-600 min-w-12 text-center"></span>
+            <button type="button" data-page-action="next" class="px-3 py-1.5 border border-slate-200 rounded-lg disabled:opacity-40">Next</button>
+        </div>
+    </div>
     </div>
 </div>
 
 <div id="toastContainer" class="fixed top-5 right-5 z-[9999] space-y-2"></div>
 
 <script>
-    function filterProducts() {
-        const input = document.getElementById('searchInput');
-        const filter = input.value.toLowerCase();
-        const grid = document.getElementById('productGrid');
-        const cards = grid.getElementsByClassName('product-card');
-        let visible = 0;
-
-        for (let i = 0; i < cards.length; i++) {
-            const title = cards[i].getElementsByClassName('product-name')[0].innerText.toLowerCase();
-            const show = title.indexOf(filter) > -1;
-            cards[i].style.display = show ? "" : "none";
-            if (show) visible++;
-        }
-        document.getElementById('noResults').classList.toggle('hidden', visible > 0);
-    }
-
     function showToast(message, type = "success") {
         const container = document.getElementById("toastContainer");
         const toast = document.createElement("div");
@@ -211,5 +225,6 @@
         });
     };
 </script>
+<script src="${pageContext.request.contextPath}/js/list-tools.js"></script>
 </body>
 </html>

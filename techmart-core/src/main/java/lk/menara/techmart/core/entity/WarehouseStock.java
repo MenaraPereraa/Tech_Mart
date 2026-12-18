@@ -3,16 +3,17 @@ package lk.menara.techmart.core.entity;
 import jakarta.persistence.*;
 import java.io.Serializable;
 import java.util.Date;
+import java.util.UUID;
 
 @Entity
-@Table(name = "warehouse_stock")
+@Table(name = "warehouse_stock", uniqueConstraints = @UniqueConstraint(name = "uq_warehouse_stock_batch_code", columnNames = "batch_code"))
 public class WarehouseStock implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "batch_code", nullable = false)
+    @Column(name = "batch_code", nullable = false, unique = true, length = 100)
     private String batchCode;
 
     @Column(nullable = false)
@@ -37,8 +38,16 @@ public class WarehouseStock implements Serializable {
     private Warehouse warehouse;
 
     @PrePersist
-    protected void onCreate() {
-        addedDate = new Date();
+    @PreUpdate
+    protected void ensureBatchCodeAndDate() {
+        if (batchCode == null || batchCode.trim().isEmpty()) {
+            batchCode = "BAT-" + UUID.randomUUID().toString().replace("-", "").toUpperCase();
+        } else {
+            batchCode = batchCode.trim();
+        }
+        if (addedDate == null) {
+            addedDate = new Date();
+        }
     }
 
     public WarehouseStock() {}

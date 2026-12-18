@@ -63,4 +63,14 @@ public class WarehouseServiceBean implements WarehouseServiceInterface {
         return em.createQuery("SELECT s FROM StockMovement s ORDER BY s.timestamp DESC", StockMovement.class)
                 .getResultList();
     }
+
+    @Override
+    public List<StockMovement> getRecentStockMovements(int maxResults) {
+        return em.createQuery(
+                        "SELECT s FROM StockMovement s LEFT JOIN FETCH s.product " +
+                                "JOIN FETCH s.warehouse ORDER BY s.timestamp DESC",
+                        StockMovement.class)
+                .setMaxResults(Math.max(1, maxResults))
+                .getResultList();
+    }
 }

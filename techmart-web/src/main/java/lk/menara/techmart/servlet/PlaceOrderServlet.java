@@ -2,10 +2,12 @@ package lk.menara.techmart.servlet;
 
 import com.google.gson.Gson;
 import jakarta.ejb.EJB;
+import jakarta.inject.Inject;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import lk.menara.techmart.core.entity.Product;
 import lk.menara.techmart.core.entity.User;
 import lk.menara.techmart.core.service.OrderServiceInterface;
@@ -28,6 +30,10 @@ public class PlaceOrderServlet extends HttpServlet {
 
     @EJB
     private PaymentGatewayBean paymentGateway;
+
+    @Inject
+    private CartBean cartBean;
+
     private final Gson gson = new Gson();
 
     @Override
@@ -37,16 +43,16 @@ public class PlaceOrderServlet extends HttpServlet {
         response.setContentType("application/json;charset=UTF-8");
         Map<String, Object> responseMap = new HashMap<>();
 
-        User user = (User) request.getSession().getAttribute("user");
-        if (user == null) {
-            responseMap.put("success", false);
-            responseMap.put("message", "User not logged in");
-            response.getWriter().write(gson.toJson(responseMap));
+        HttpSession session = request.getSession(false);
+        User user = session != null ? (User) session.getAttribute("user") : null;
+        Object role = session != null ? session.getAttribute("role") : null;
+        if (user == null || role == null
+                || !"BUYER".equals(role.toString().trim().toUpperCase(java.util.Locale.ROOT))) {
+            response.sendRedirect(request.getContextPath() + "/SignIn.jsp");
             return;
         }
 
-        CartBean cartBean = (CartBean) request.getSession().getAttribute("cartBean");
-        if (cartBean == null || cartBean.getCartItems().isEmpty()) {
+        if (cartBean.getCartItems().isEmpty()) {
             responseMap.put("success", false);
             responseMap.put("message", "Cart is empty");
             response.getWriter().write(gson.toJson(responseMap));

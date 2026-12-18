@@ -16,6 +16,13 @@ public class StaffServiceBean implements StaffServiceInterface {
     private EntityManager em;
 
     @Override
+    public java.util.List<Staff> getAllStaff() {
+        return em.createQuery(
+                        "SELECT s FROM Staff s JOIN FETCH s.role ORDER BY s.id", Staff.class)
+                .getResultList();
+    }
+
+    @Override
     public Staff authenticate(String username, String password) {
         try {
             Staff staff = em.createQuery("SELECT s FROM Staff s WHERE s.username = :username", Staff.class)

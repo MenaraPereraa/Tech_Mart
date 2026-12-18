@@ -1,5 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<c:set var="staffRole" value="${fn:toUpperCase(fn:trim(sessionScope.role))}" scope="page"/>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,15 +31,22 @@
         </div>
         <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 w-64 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-400 transition">
             <i class="bi bi-search text-slate-400 text-sm"></i>
-            <input id="searchInput" type="text" placeholder="Search products…"
+            <input data-list-search="admin-products" type="search" placeholder="Search products…"
                    class="bg-transparent text-sm text-slate-700 outline-none w-full placeholder-slate-400"
-                   oninput="filterTable()"/>
+                   />
         </div>
-        <button onclick="openPanel('add')"
-                class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-semibold text-sm transition shadow-md shadow-blue-600/20">
-            <i class="bi bi-plus-lg"></i>
-            Add Product
-        </button>
+        <c:choose>
+            <c:when test="${staffRole eq 'ADMIN'}">
+                <span class="inline-flex items-center px-3 py-2 rounded-xl bg-amber-100 text-amber-700 text-xs font-bold">Read-only</span>
+            </c:when>
+            <c:otherwise>
+                <button onclick="openPanel('add')"
+                        class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-semibold text-sm transition shadow-md shadow-blue-600/20">
+                    <i class="bi bi-plus-lg"></i>
+                    Add Product
+                </button>
+            </c:otherwise>
+        </c:choose>
     </header>
 
     <div class="p-8 flex-1">
@@ -76,21 +85,27 @@
             </div>
         </c:if>
 
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div data-list-page="admin-products" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
 
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
                     <h2 class="font-bold text-slate-900">All Products</h2>
-                    <p class="text-xs text-slate-400 mt-0.5" id="row-count">${products.size()} products</p>
+                    <p class="text-xs text-slate-400 mt-0.5" data-list-count="admin-products">${products.size()} products</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <label class="text-xs text-slate-500 font-medium">Filter:</label>
-                    <select id="categoryFilter" onchange="filterTable()"
+                    <select data-list-filter="admin-products" data-filter-field="category"
                             class="text-xs border border-slate-200 bg-slate-50 rounded-lg px-3 py-1.5 text-slate-700 outline-none focus:ring-2 focus:ring-blue-500 transition">
                         <option value="">All Categories</option>
                         <c:forEach var="c" items="${categories}">
-                            <option value="${c.name}">${c.name}</option>
+                            <option value="${fn:escapeXml(c.name)}">${c.name}</option>
                         </c:forEach>
+                    </select>
+                    <select data-list-filter="admin-products" data-filter-field="status"
+                            class="text-xs border border-slate-200 bg-slate-50 rounded-lg px-3 py-1.5 text-slate-700 outline-none focus:ring-2 focus:ring-blue-500 transition">
+                        <option value="">All Statuses</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
                     </select>
                 </div>
             </div>
@@ -103,13 +118,14 @@
                     <th class="px-6 py-3.5 text-left">Category</th>
                     <th class="px-6 py-3.5 text-right">Latest Price</th>
                     <th class="px-6 py-3.5 text-right">Total Stock</th>
-                    <th class="px-6 py-3.5 text-right">Actions</th>
+                    <th class="px-6 py-3.5 text-right">${staffRole eq 'ADMIN' ? 'Status' : 'Actions'}</th>
                 </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100" id="tableBody">
                 <c:forEach var="p" items="${products}">
-                    <tr class="hover:bg-slate-50/70 transition product-row"
-                        data-title="${p.title}" data-brand="${p.brand}" data-category="${p.categoryName}">
+                    <tr data-list-item data-search="${p.id} ${fn:escapeXml(p.title)} ${fn:escapeXml(p.brand)} ${fn:escapeXml(p.model)} ${fn:escapeXml(p.categoryName)}"
+                        data-category="${fn:escapeXml(p.categoryName)}" data-status="${p.active ? 'active' : 'inactive'}"
+                        class="hover:bg-slate-50/70 transition product-row">
                         <td class="px-6 py-4">
                             <span class="font-mono text-xs bg-slate-100 text-slate-500 px-2 py-1 rounded-lg">#${p.id}</span>
                         </td>
@@ -171,6 +187,18 @@
                             </c:choose>
                         </td>
                         <td class="px-6 py-4 text-right">
+                            <c:choose>
+                                <c:when test="${staffRole eq 'ADMIN'}">
+                                    <c:choose>
+                                        <c:when test="${p.active}">
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700">Active</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-500">Inactive</span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </c:when>
+                                <c:otherwise>
                             <div class="flex items-center justify-end gap-1">
                                 <button
                                         data-id="${p.id}"
@@ -204,27 +232,32 @@
                                     </c:otherwise>
                                 </c:choose>
                             </div>
+                                </c:otherwise>
+                            </c:choose>
                         </td>
                     </tr>
                 </c:forEach>
                 <c:if test="${empty products}">
-                    <tr id="emptyRow">
+                    <tr id="emptyRow" data-list-empty>
                         <td colspan="6" class="px-6 py-20 text-center">
                             <div class="w-14 h-14 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
                                 <i class="bi bi-box-seam text-2xl text-slate-300"></i>
                             </div>
                             <p class="font-semibold text-slate-600">No products yet</p>
-                            <p class="text-slate-400 text-xs mt-1 mb-4">Click "Add Product" to get started.</p>
-                            <button onclick="openPanel('add')"
-                                    class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition">
-                                <i class="bi bi-plus-lg"></i> Add Product
-                            </button>
+                            <c:if test="${staffRole ne 'ADMIN'}">
+                                <p class="text-slate-400 text-xs mt-1 mb-4">Click "Add Product" to get started.</p>
+                                <button onclick="openPanel('add')"
+                                        class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition">
+                                    <i class="bi bi-plus-lg"></i> Add Product
+                                </button>
+                            </c:if>
                         </td>
                     </tr>
                 </c:if>
                 </tbody>
             </table>
 
+            <c:if test="${staffRole ne 'ADMIN'}">
             <div id="toggle-modal" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center hidden">
                 <div class="bg-white rounded-2xl p-6 w-96 shadow-xl">
                     <div id="toggle-icon-wrap" class="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -244,15 +277,29 @@
                     </form>
                 </div>
             </div>
+            </c:if>
 
-            <div id="noResults" class="hidden py-12 text-center text-slate-400 text-sm">
+            <div data-list-no-results class="hidden py-12 text-center text-slate-400 text-sm">
                 <i class="bi bi-search text-2xl mb-2 block"></i>
                 No products match your search.
+            </div>
+            <div data-list-pagination class="px-6 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <label class="text-sm text-slate-500">Rows per page:
+                    <select data-list-page-size class="ml-1 border border-slate-200 rounded-lg px-2 py-1.5 bg-white">
+                        <option value="10">10</option><option value="25">25</option><option value="50">50</option>
+                    </select>
+                </label>
+                <div class="flex items-center gap-3">
+                    <button type="button" data-page-action="prev" class="px-3 py-1.5 border border-slate-200 rounded-lg disabled:opacity-40">Previous</button>
+                    <span data-page-info class="text-sm text-slate-600 min-w-12 text-center"></span>
+                    <button type="button" data-page-action="next" class="px-3 py-1.5 border border-slate-200 rounded-lg disabled:opacity-40">Next</button>
+                </div>
             </div>
         </div>
     </div>
 </main>
 
+<c:if test="${staffRole ne 'ADMIN'}">
 <div id="oc-overlay"
      class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300"
      onclick="closePanel()"></div>
@@ -442,6 +489,7 @@
         </form>
     </div>
 </aside>
+ </c:if>
 
 <script>
     function openToggleModal(id, title, isCurrentlyActive) {
@@ -610,21 +658,7 @@
         }
     }
 
-    function filterTable() {
-        const q = document.getElementById('searchInput').value.toLowerCase();
-        const cat = document.getElementById('categoryFilter').value.toLowerCase();
-        const rows = document.querySelectorAll('.product-row');
-        let visible = 0;
-        rows.forEach(row => {
-            const matchText = row.dataset.title.toLowerCase().includes(q) || row.dataset.brand.toLowerCase().includes(q);
-            const matchCat = !cat || row.dataset.category.toLowerCase() === cat;
-            const show = matchText && matchCat;
-            row.classList.toggle('hidden', !show);
-            if (show) visible++;
-        });
-        document.getElementById('row-count').innerText = visible + ' product' + (visible !== 1 ? 's' : '');
-        document.getElementById('noResults').classList.toggle('hidden', visible > 0);
-    }
 </script>
+<script src="${pageContext.request.contextPath}/js/list-tools.js"></script>
 </body>
 </html>

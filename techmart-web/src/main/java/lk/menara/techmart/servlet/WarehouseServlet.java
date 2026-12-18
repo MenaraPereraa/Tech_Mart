@@ -17,7 +17,7 @@ public class WarehouseServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         HttpSession session = req.getSession(false);
-        if (session == null || session.getAttribute("staffUser") == null) {
+        if (!hasAuthorizedAdminSession(session)) {
             resp.sendRedirect(req.getContextPath() + "/admin/login");
             return;
         }
@@ -61,5 +61,14 @@ public class WarehouseServlet extends HttpServlet {
             System.err.println("Error: " + e.getMessage());
         }
         resp.sendRedirect(req.getContextPath() + "/admin/warehouses");
+    }
+
+    private boolean hasAuthorizedAdminSession(HttpSession session) {
+        if (session == null) return false;
+        if (session.getAttribute("staffUser") != null) return true;
+        Object role = session.getAttribute("role");
+        return role != null && ("ADMIN".equalsIgnoreCase(role.toString().trim())
+                || "SELLER".equalsIgnoreCase(role.toString().trim())
+                || "WAREHOUSE_ADMIN".equalsIgnoreCase(role.toString().trim()));
     }
 }

@@ -10,6 +10,7 @@ import lk.menara.techmart.ejb.bean.PerformanceMonitorBean;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import jakarta.servlet.http.HttpSession;
 
 @WebServlet("/admin/api/nfr-metrics")
 public class NFRMetricsApiServlet extends HttpServlet {
@@ -20,6 +21,14 @@ public class NFRMetricsApiServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
+
+        HttpSession session = req.getSession(false);
+        Object role = session != null ? session.getAttribute("role") : null;
+        if (session == null || role == null
+                || !"ADMIN".equals(role.toString().trim().toUpperCase(java.util.Locale.ROOT))) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Admin access required");
+            return;
+        }
 
         double usedHeap = performanceMonitor.getHeapMemoryUsageMB();
         double maxHeap  = performanceMonitor.getMaxHeapMemoryMB();

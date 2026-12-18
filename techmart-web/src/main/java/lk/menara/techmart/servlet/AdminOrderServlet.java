@@ -7,6 +7,7 @@ import jakarta.servlet.http.*;
 import lk.menara.techmart.core.service.OrderServiceInterface;
 
 import java.io.IOException;
+import java.util.List;
 
 @WebServlet(name = "AdminOrderServlet", urlPatterns = {"/admin/orders"})
 public class AdminOrderServlet extends HttpServlet {
@@ -19,12 +20,13 @@ public class AdminOrderServlet extends HttpServlet {
             throws ServletException, IOException {
 
         HttpSession session = req.getSession(false);
-        if (session == null || session.getAttribute("staffUser") == null) {
+        if (!hasAuthorizedAdminSession(session)) {
             resp.sendRedirect(req.getContextPath() + "/admin/login");
             return;
         }
 
-        req.setAttribute("orders", orderService.getAllOrders());
+        List<lk.menara.techmart.core.dto.OrderDTO> orders = orderService.getAllOrders();
+        req.setAttribute("orders", orders == null ? java.util.Collections.emptyList() : orders);
         req.getRequestDispatcher("/admin/orders.jsp").forward(req, resp);
     }
 
@@ -40,5 +42,14 @@ public class AdminOrderServlet extends HttpServlet {
         }
 
         resp.sendRedirect(req.getContextPath() + "/admin/orders");
+    }
+
+    private boolean hasAuthorizedAdminSession(HttpSession session) {
+        if (session == null) return false;
+        if (session.getAttribute("staffUser") != null) return true;
+        Object role = session.getAttribute("role");
+        return role != null && ("ADMIN".equalsIgnoreCase(role.toString().trim())
+                || "SELLER".equalsIgnoreCase(role.toString().trim())
+                || "WAREHOUSE_ADMIN".equalsIgnoreCase(role.toString().trim()));
     }
 }

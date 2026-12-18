@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -41,7 +42,13 @@
 
     <div class="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-slate-100 px-8 py-4 flex items-center justify-between">
         <div>
-            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Dashboard Overview</h1>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">
+                <c:choose>
+                    <c:when test="${fn:toUpperCase(fn:trim(sessionScope.role)) == 'SELLER'}">Seller Dashboard</c:when>
+                    <c:when test="${fn:toUpperCase(fn:trim(sessionScope.role)) == 'WAREHOUSE_ADMIN'}">Warehouse Dashboard</c:when>
+                    <c:otherwise>Dashboard Overview</c:otherwise>
+                </c:choose>
+            </h1>
             <p class="text-slate-400 text-xs mt-0.5">Welcome back — here's what's happening at TechMart today.</p>
         </div>
         <div class="flex items-center gap-3">
@@ -62,226 +69,126 @@
         </div>
     </div>
 
+    <c:set var="role" value="${fn:toUpperCase(fn:trim(sessionScope.role))}"/>
+    <c:set var="stats" value="${dashboardStats}"/>
     <div class="p-8 space-y-8">
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex items-center gap-5 hover:shadow-md transition-shadow duration-200">
-                <div class="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center shrink-0">
-                    <svg class="w-7 h-7 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-                    </svg>
-                </div>
-                <div class="min-w-0">
-                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Total Products</p>
-                    <p class="text-3xl font-extrabold text-slate-900 leading-none">
-                        <c:choose>
-                            <c:when test="${not empty dashboardStats}">${dashboardStats.totalProducts}</c:when>
-                            <c:otherwise>0</c:otherwise>
-                        </c:choose>
-                    </p>
-                    <p class="text-xs text-emerald-500 font-medium mt-1.5 flex items-center gap-1">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
-                        </svg>
-                        Active in catalogue
-                    </p>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex items-center gap-5 hover:shadow-md transition-shadow duration-200">
-                <div class="w-14 h-14 rounded-2xl bg-emerald-50 flex items-center justify-center shrink-0">
-                    <svg class="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
-                    </svg>
-                </div>
-                <div class="min-w-0">
-                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Total Orders</p>
-                    <p class="text-3xl font-extrabold text-slate-900 leading-none">
-                        <c:choose>
-                            <c:when test="${not empty dashboardStats}">${dashboardStats.totalOrders}</c:when>
-                            <c:otherwise>0</c:otherwise>
-                        </c:choose>
-                    </p>
-                    <p class="text-xs text-emerald-500 font-medium mt-1.5 flex items-center gap-1">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
-                        </svg>
-                        Orders processed
-                    </p>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex items-center gap-5 hover:shadow-md transition-shadow duration-200">
-                <div class="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center shrink-0">
-                    <svg class="w-7 h-7 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                    </svg>
-                </div>
-                <div class="min-w-0">
-                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Items Low on Stock</p>
-                    <p class="text-3xl font-extrabold text-slate-900 leading-none">
-                        <c:choose>
-                            <c:when test="${not empty dashboardStats}">${dashboardStats.lowStockItems}</c:when>
-                            <c:otherwise>0</c:otherwise>
-                        </c:choose>
-                    </p>
-                    <p class="text-xs text-amber-500 font-medium mt-1.5 flex items-center gap-1">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01"/>
-                        </svg>
-                        Needs attention
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-
-            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-                <div class="flex items-start justify-between mb-6">
-                    <div>
-                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Orders Trend</p>
-                        <p class="text-base font-bold text-slate-900">Monthly Orders Overview</p>
+        <c:choose>
+            <c:when test="${role == 'ADMIN'}">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex items-center gap-5 hover:shadow-md transition-shadow duration-200">
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center shrink-0"><span class="text-indigo-600 text-xl font-bold">U</span></div>
+                        <div class="min-w-0"><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Users / Staff</p><p class="text-3xl font-extrabold text-slate-900 leading-none">${stats.totalUsers} / ${stats.totalStaff}</p><p class="text-xs text-slate-500 mt-1.5">Accounts managed</p></div>
                     </div>
-                    <span class="text-xs bg-indigo-50 text-indigo-600 font-semibold px-3 py-1 rounded-full">Last 6 months</span>
-                </div>
-                <div class="relative h-56">
-                    <canvas id="ordersLineChart"></canvas>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-                <div class="mb-6">
-                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Inventory Health</p>
-                    <p class="text-base font-bold text-slate-900">Stock Status</p>
-                </div>
-                <div class="relative h-44 flex items-center justify-center">
-                    <canvas id="stockPieChart"></canvas>
-                </div>
-                <div class="mt-4 space-y-2">
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span>
-                            <span class="text-slate-600 font-medium">In Stock</span>
-                        </span>
-                        <span class="font-semibold text-slate-800">
-                            <c:set var="inStock" value="${dashboardStats.totalProducts - dashboardStats.lowStockItems}"/>
-                            ${inStock}
-                        </span>
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex items-center gap-5 hover:shadow-md transition-shadow duration-200">
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center shrink-0"><span class="text-indigo-600 text-xl font-bold">P</span></div>
+                        <div class="min-w-0"><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Total Products</p><p class="text-3xl font-extrabold text-slate-900 leading-none">${stats.totalProducts}</p><p class="text-xs text-emerald-500 font-medium mt-1.5">Catalogue items</p></div>
                     </div>
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
-                            <span class="text-slate-600 font-medium">Low Stock</span>
-                        </span>
-                        <span class="font-semibold text-slate-800">
-                            <c:choose>
-                                <c:when test="${not empty dashboardStats}">${dashboardStats.lowStockItems}</c:when>
-                                <c:otherwise>0</c:otherwise>
-                            </c:choose>
-                        </span>
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex items-center gap-5 hover:shadow-md transition-shadow duration-200">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 flex items-center justify-center shrink-0"><span class="text-emerald-600 text-xl font-bold">O</span></div>
+                        <div class="min-w-0"><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Total Orders</p><p class="text-3xl font-extrabold text-slate-900 leading-none">${stats.totalOrders}</p><p class="text-xs text-slate-500 mt-1.5">Pending ${stats.pendingOrders} · Processing ${stats.processingOrders}</p></div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex items-center gap-5 hover:shadow-md transition-shadow duration-200">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 flex items-center justify-center shrink-0"><span class="text-emerald-600 text-xl font-bold">R</span></div>
+                        <div class="min-w-0"><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Revenue</p><p class="text-3xl font-extrabold text-slate-900 leading-none">${stats.totalRevenue}</p><p class="text-xs text-slate-500 mt-1.5">Completed orders</p></div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex items-center gap-5 hover:shadow-md transition-shadow duration-200">
+                        <div class="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center shrink-0"><span class="text-blue-600 text-xl font-bold">W</span></div>
+                        <div class="min-w-0"><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Active Warehouses</p><p class="text-3xl font-extrabold text-slate-900 leading-none">${stats.activeWarehouses}</p><p class="text-xs text-slate-500 mt-1.5">Operating locations</p></div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex items-center gap-5 hover:shadow-md transition-shadow duration-200">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center shrink-0"><span class="text-amber-500 text-xl font-bold">!</span></div>
+                        <div class="min-w-0"><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Low Stock</p><p class="text-3xl font-extrabold text-slate-900 leading-none">${stats.lowStockItems}</p><p class="text-xs text-amber-500 mt-1.5">Needs attention</p></div>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-                <div class="flex items-start justify-between mb-6">
-                    <div>
-                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Order Breakdown</p>
-                        <p class="text-base font-bold text-slate-900">Status Distribution</p>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+                        <div class="flex items-start justify-between mb-6"><div><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Orders Trend</p><p class="text-base font-bold text-slate-900">Monthly Orders Overview</p></div><span class="text-xs bg-indigo-50 text-indigo-600 font-semibold px-3 py-1 rounded-full">Last 6 months</span></div>
+                        <div class="relative h-56"><canvas id="ordersLineChart"></canvas></div>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+                        <div class="mb-6"><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Inventory Health</p><p class="text-base font-bold text-slate-900">Stock Status</p></div>
+                        <div class="relative h-44 flex items-center justify-center"><canvas id="stockPieChart"></canvas></div>
+                        <div class="mt-4 flex items-center justify-between text-xs text-slate-600"><span>Low stock items</span><span class="font-semibold">${stats.lowStockItems}</span></div>
                     </div>
                 </div>
-                <div class="relative h-44">
-                    <canvas id="orderStatusChart"></canvas>
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+                    <div class="flex items-start justify-between mb-6"><div><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Order Breakdown</p><p class="text-base font-bold text-slate-900">Status Distribution</p></div></div>
+                    <div class="relative h-44"><canvas id="orderStatusChart"></canvas></div>
+                    <div class="mt-4 flex items-center gap-4 text-xs text-slate-600">
+                        <span>Pending <strong class="text-slate-900">${stats.pendingOrders}</strong></span>
+                        <span>Processing <strong class="text-slate-900">${stats.processingOrders}</strong></span>
+                        <span>Completed <strong class="text-slate-900">${stats.completedOrders}</strong></span>
+                    </div>
                 </div>
-                <div class="mt-4 flex items-center justify-center gap-3 flex-wrap">
-                    <span class="flex items-center gap-1.5 text-xs text-slate-600 font-medium">
-                        <span class="w-3 h-3 rounded-sm inline-block" style="background:rgba(99,102,241,0.85)"></span>
-                        Pending
-                        <span class="ml-1 font-bold text-slate-900">
-                            <c:choose>
-                                <c:when test="${not empty dashboardStats}">${dashboardStats.pendingOrders}</c:when>
-                                <c:otherwise>0</c:otherwise>
-                            </c:choose>
-                        </span>
-                    </span>
-                    <span class="flex items-center gap-1.5 text-xs text-slate-600 font-medium">
-                        <span class="w-3 h-3 rounded-sm inline-block" style="background:rgba(251,191,36,0.90)"></span>
-                        Processing
-                        <span class="ml-1 font-bold text-slate-900">
-                            <c:choose>
-                                <c:when test="${not empty dashboardStats}">${dashboardStats.processingOrders}</c:when>
-                                <c:otherwise>0</c:otherwise>
-                            </c:choose>
-                        </span>
-                    </span>
-                    <span class="flex items-center gap-1.5 text-xs text-slate-600 font-medium">
-                        <span class="w-3 h-3 rounded-sm inline-block" style="background:rgba(16,185,129,0.90)"></span>
-                        Completed
-                        <span class="ml-1 font-bold text-slate-900">
-                            <c:choose>
-                                <c:when test="${not empty dashboardStats}">${dashboardStats.completedOrders}</c:when>
-                                <c:otherwise>0</c:otherwise>
-                            </c:choose>
-                        </span>
-                    </span>
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
+                    <div class="flex items-start justify-between mb-5">
+                        <div><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">System Health</p><p class="text-base font-bold text-slate-900">NFR Summary</p></div>
+                        <a href="${pageContext.request.contextPath}/admin/nfr-metrics" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">View NFR metrics</a>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                        <div><p class="text-xs text-slate-400 uppercase tracking-wider">Average response</p><p class="font-bold text-slate-800">${avgResponseTime} ms</p></div>
+                        <div><p class="text-xs text-slate-400 uppercase tracking-wider">Memory used</p><p class="font-bold text-slate-800">${usedMemory} / ${totalMemory} MB (${memPercent}%)</p></div>
+                        <div><p class="text-xs text-slate-400 uppercase tracking-wider">Architecture</p><p class="font-bold text-slate-800">${archStatus}</p></div>
+                    </div>
                 </div>
-            </div>
-
-            <div class="lg:col-span-2 rounded-2xl p-7 flex flex-col justify-between"
-                 style="background: linear-gradient(135deg, #312e81 0%, #4338ca 60%, #6366f1 100%);">
-                <div>
-                    <p class="text-xs font-semibold text-indigo-300 uppercase tracking-widest mb-2">Quick Access</p>
-                    <h2 class="text-xl font-bold text-white mb-1">Manage your store</h2>
-                    <p class="text-indigo-200 text-sm">Jump into the most common tasks right from here.</p>
+                <div class="rounded-2xl p-7 flex flex-col justify-between" style="background: linear-gradient(135deg, #312e81 0%, #4338ca 60%, #6366f1 100%);">
+                    <div><p class="text-xs font-semibold text-indigo-300 uppercase tracking-widest mb-2">Quick Access</p><h2 class="text-xl font-bold text-white mb-1">Manage TechMart</h2></div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+                        <a href="${pageContext.request.contextPath}/admin/products" class="group bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl p-4 text-center transition-all duration-200 hover:-translate-y-0.5"><span class="text-white text-xs font-semibold">Products</span></a>
+                        <a href="${pageContext.request.contextPath}/admin/warehouses" class="group bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl p-4 text-center transition-all duration-200 hover:-translate-y-0.5"><span class="text-white text-xs font-semibold">Warehouses</span></a>
+                        <a href="${pageContext.request.contextPath}/admin/orders" class="group bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl p-4 text-center transition-all duration-200 hover:-translate-y-0.5"><span class="text-white text-xs font-semibold">Orders</span></a>
+                        <a href="${pageContext.request.contextPath}/admin/audit-logs" class="group bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl p-4 text-center transition-all duration-200 hover:-translate-y-0.5"><span class="text-white text-xs font-semibold">Audit Logs</span></a>
+                    </div>
                 </div>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
-                    <a href="${pageContext.request.contextPath}/admin/products"
-                       class="group bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl p-4 text-center transition-all duration-200 hover:-translate-y-0.5">
-                        <div class="w-9 h-9 mx-auto mb-2 rounded-lg bg-white/10 group-hover:bg-white/20 flex items-center justify-center transition">
-                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 4v16m8-8H4"/>
-                            </svg>
-                        </div>
-                        <span class="text-white text-xs font-semibold">Add Products</span>
-                    </a>
-                    <a href="${pageContext.request.contextPath}/admin/stocks"
-                       class="group bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl p-4 text-center transition-all duration-200 hover:-translate-y-0.5">
-                        <div class="w-9 h-9 mx-auto mb-2 rounded-lg bg-white/10 group-hover:bg-white/20 flex items-center justify-center transition">
-                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 7h16M4 12h16M4 17h10"/>
-                            </svg>
-                        </div>
-                        <span class="text-white text-xs font-semibold">Update Stock</span>
-                    </a>
-                    <a href="${pageContext.request.contextPath}/admin/nfr-metrics"
-                       class="group bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl p-4 text-center transition-all duration-200 hover:-translate-y-0.5">
-                        <div class="w-9 h-9 mx-auto mb-2 rounded-lg bg-white/10 group-hover:bg-white/20 flex items-center justify-center transition">
-                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                            </svg>
-                        </div>
-                        <span class="text-white text-xs font-semibold">System Health</span>
-                    </a>
-                    <a href="${pageContext.request.contextPath}/admin/orders"
-                       class="group bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl p-4 text-center transition-all duration-200 hover:-translate-y-0.5">
-                        <div class="w-9 h-9 mx-auto mb-2 rounded-lg bg-white/10 group-hover:bg-white/20 flex items-center justify-center transition">
-                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                            </svg>
-                        </div>
-                        <span class="text-white text-xs font-semibold">View Orders</span>
-                    </a>
+            </c:when>
+            <c:when test="${role == 'SELLER'}">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex items-center gap-5 hover:shadow-md transition-shadow duration-200"><div class="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center shrink-0"><span class="text-indigo-600 text-xl font-bold">P</span></div><div><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Products</p><p class="text-3xl font-extrabold text-slate-900 leading-none">${stats.totalProducts}</p></div></div>
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex items-center gap-5 hover:shadow-md transition-shadow duration-200"><div class="w-14 h-14 rounded-2xl bg-emerald-50 flex items-center justify-center shrink-0"><span class="text-emerald-600 text-xl font-bold">O</span></div><div><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Orders</p><p class="text-3xl font-extrabold text-slate-900 leading-none">${stats.totalOrders}</p></div></div>
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex items-center gap-5 hover:shadow-md transition-shadow duration-200"><div class="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center shrink-0"><span class="text-blue-600 text-xl font-bold">R</span></div><div><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Sales / Revenue</p><p class="text-3xl font-extrabold text-slate-900 leading-none">${stats.totalRevenue}</p><p class="text-xs text-slate-500 mt-1.5">Completed orders</p></div></div>
                 </div>
-            </div>
-        </div>
-
+                <div class="rounded-2xl p-7 flex flex-col justify-between" style="background: linear-gradient(135deg, #312e81 0%, #4338ca 60%, #6366f1 100%);">
+                    <div><p class="text-xs font-semibold text-indigo-300 uppercase tracking-widest mb-2">Quick Access</p><h2 class="text-xl font-bold text-white mb-1">Manage your store</h2></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+                        <a href="${pageContext.request.contextPath}/admin/products" class="group bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl p-4 text-center transition-all duration-200 hover:-translate-y-0.5"><span class="text-white text-xs font-semibold">My Products</span></a>
+                        <a href="${pageContext.request.contextPath}/admin/orders" class="group bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl p-4 text-center transition-all duration-200 hover:-translate-y-0.5"><span class="text-white text-xs font-semibold">Orders</span></a>
+                        <a href="${pageContext.request.contextPath}/admin/stock" class="group bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl p-4 text-center transition-all duration-200 hover:-translate-y-0.5"><span class="text-white text-xs font-semibold">Stock &amp; Inventory</span></a>
+                    </div>
+                </div>
+            </c:when>
+            <c:when test="${role == 'WAREHOUSE_ADMIN'}">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex items-center gap-5 hover:shadow-md transition-shadow duration-200"><div class="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center shrink-0"><span class="text-blue-600 text-xl font-bold">W</span></div><div><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Active Warehouses</p><p class="text-3xl font-extrabold text-slate-900 leading-none">${stats.activeWarehouses}</p></div></div>
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex items-center gap-5 hover:shadow-md transition-shadow duration-200"><div class="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center shrink-0"><span class="text-indigo-600 text-xl font-bold">B</span></div><div><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Stock Batches</p><p class="text-3xl font-extrabold text-slate-900 leading-none">${stats.stockBatches}</p></div></div>
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex items-center gap-5 hover:shadow-md transition-shadow duration-200"><div class="w-14 h-14 rounded-2xl bg-emerald-50 flex items-center justify-center shrink-0"><span class="text-emerald-600 text-xl font-bold">S</span></div><div><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Total Stock</p><p class="text-3xl font-extrabold text-slate-900 leading-none">${stats.totalStock}</p><p class="text-xs text-slate-500 mt-1.5">Units across batches</p></div></div>
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex items-center gap-5 hover:shadow-md transition-shadow duration-200"><div class="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center shrink-0"><span class="text-amber-500 text-xl font-bold">!</span></div><div><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Low Stock Alerts</p><p class="text-3xl font-extrabold text-slate-900 leading-none">${stats.lowStockItems}</p><p class="text-xs text-amber-500 mt-1.5">Needs attention</p></div></div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100"><p class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Audit Logs</p><h2 class="text-base font-bold text-slate-900">Recent Stock Movements</h2></div>
+                    <table class="w-full text-sm">
+                        <thead><tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-400 uppercase"><th class="px-6 py-3 text-left">Time</th><th class="px-6 py-3 text-left">Warehouse</th><th class="px-6 py-3 text-left">Product</th><th class="px-6 py-3 text-left">Type</th><th class="px-6 py-3 text-left">Quantity</th></tr></thead>
+                        <tbody class="divide-y divide-slate-100">
+                        <c:forEach var="movement" items="${recentMovements}">
+                            <tr><td class="px-6 py-3 text-slate-500">${movement.timestamp}</td><td class="px-6 py-3">${fn:escapeXml(movement.warehouse.name)}</td><td class="px-6 py-3">${not empty movement.product ? fn:escapeXml(movement.product.title) : '—'}</td><td class="px-6 py-3">${fn:escapeXml(movement.type)}</td><td class="px-6 py-3 font-semibold">${movement.quantity}</td></tr>
+                        </c:forEach>
+                        <c:if test="${empty recentMovements}"><tr><td colspan="5" class="px-6 py-10 text-center text-slate-500">No stock movements recorded.</td></tr></c:if>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="rounded-2xl p-7 flex flex-col justify-between" style="background: linear-gradient(135deg, #312e81 0%, #4338ca 60%, #6366f1 100%);">
+                    <div><p class="text-xs font-semibold text-indigo-300 uppercase tracking-widest mb-2">Quick Access</p><h2 class="text-xl font-bold text-white mb-1">Warehouse operations</h2></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+                        <a href="${pageContext.request.contextPath}/admin/warehouses" class="group bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl p-4 text-center transition-all duration-200 hover:-translate-y-0.5"><span class="text-white text-xs font-semibold">Warehouses</span></a>
+                        <a href="${pageContext.request.contextPath}/admin/stock" class="group bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl p-4 text-center transition-all duration-200 hover:-translate-y-0.5"><span class="text-white text-xs font-semibold">Stock &amp; Inventory</span></a>
+                        <a href="${pageContext.request.contextPath}/admin/audit-logs" class="group bg-white/10 hover:bg-white/20 border border-white/10 rounded-xl p-4 text-center transition-all duration-200 hover:-translate-y-0.5"><span class="text-white text-xs font-semibold">Audit Logs</span></a>
+                    </div>
+                </div>
+            </c:when>
+        </c:choose>
     </div>
 </main>
 
+<c:if test="${role == 'ADMIN'}">
 <script>
     Chart.defaults.font.family = 'Inter, sans-serif';
     Chart.defaults.color = '#94a3b8';
@@ -423,6 +330,7 @@
         }
     });
 </script>
+</c:if>
 
 </body>
 </html>

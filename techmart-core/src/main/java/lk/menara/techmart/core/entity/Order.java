@@ -50,8 +50,10 @@ public class Order {
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
         }
-        if (status == null) {
-            status = "Pending";
+        if (status == null || status.trim().isEmpty()) {
+            status = "PENDING";
+        } else {
+            status = status.trim().toUpperCase().replace(' ', '_');
         }
     }
 
