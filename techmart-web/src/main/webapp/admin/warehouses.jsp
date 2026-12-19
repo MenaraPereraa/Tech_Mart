@@ -1,7 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
-<c:set var="staffRole" value="${fn:toUpperCase(fn:trim(sessionScope.role))}" scope="page"/>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,6 +16,7 @@
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800">
+<c:set var="staffRole" value="${not empty sessionScope.staffUser.role.roleName ? fn:toUpperCase(fn:trim(sessionScope.staffUser.role.roleName)) : not empty sessionScope.role ? fn:toUpperCase(fn:trim(sessionScope.role)) : ''}" scope="page"/>
 
 <jsp:include page="sidebar.jsp"/>
 
@@ -35,20 +35,22 @@
                 <input type="search" data-list-search="warehouses" placeholder="Search warehouses…"
                        class="bg-transparent text-xs text-white outline-none w-full placeholder-slate-400"/>
             </div>
-            <c:choose>
-                <c:when test="${staffRole eq 'ADMIN'}">
-                    <span class="inline-flex items-center px-3 py-2 rounded-xl bg-amber-100 text-amber-700 text-xs font-bold">Read-only</span>
-                </c:when>
-                <c:otherwise>
-                    <button onclick="openModal('addModal')"
-                            class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-semibold text-sm transition shadow-lg shadow-indigo-600/30">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                        </svg>
-                        Add Warehouse
-                    </button>
-                </c:otherwise>
-            </c:choose>
+            <c:if test="${staffRole ne 'ADMIN'}">
+                <button onclick="openModal('addModal')"
+                        class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-semibold text-sm transition shadow-lg shadow-indigo-600/30">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Add Warehouse
+                </button>
+            </c:if>
+            <c:if test="${staffRole eq 'WAREHOUSE_ADMIN' or staffRole eq 'ADMIN'}">
+                <a href="${pageContext.request.contextPath}/admin/reports/pdf?type=warehouses"
+                   target="_blank" rel="noopener"
+                   class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl font-semibold text-sm transition">
+                    View PDF
+                </a>
+            </c:if>
         </div>
     </header>
 
@@ -162,7 +164,9 @@
                             <th class="px-6 py-3.5 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Warehouse</th>
                             <th class="px-6 py-3.5 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Location</th>
                             <th class="px-6 py-3.5 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Status</th>
-                            <th class="px-6 py-3.5 text-right text-xs font-bold text-slate-400 uppercase tracking-wider">${staffRole eq 'ADMIN' ? 'Access' : 'Actions'}</th>
+                            <c:if test="${staffRole ne 'ADMIN'}">
+                                <th class="px-6 py-3.5 text-right text-xs font-bold text-slate-400 uppercase tracking-wider">Actions</th>
+                            </c:if>
                         </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -207,14 +211,8 @@
                                         </c:otherwise>
                                     </c:choose>
                                 </td>
-                                <td class="px-6 py-4">
-                                    <c:choose>
-                                        <c:when test="${staffRole eq 'ADMIN'}">
-                                            <div class="text-right">
-                                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-100 text-amber-700 text-xs font-bold">Read-only</span>
-                                            </div>
-                                        </c:when>
-                                        <c:otherwise>
+                                <c:if test="${staffRole ne 'ADMIN'}">
+                                    <td class="px-6 py-4">
                                     <div class="flex items-center justify-end gap-2 transition">
                                         <button onclick="openEditModal(${w.id}, '${w.name}', '${w.location}')"
                                                 class="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 px-3 py-1.5 rounded-lg transition">
@@ -239,9 +237,8 @@
                                             </button>
                                         </form>
                                     </div>
-                                        </c:otherwise>
-                                    </c:choose>
-                                </td>
+                                    </td>
+                                </c:if>
                             </tr>
                         </c:forEach>
                         </tbody>

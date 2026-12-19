@@ -12,6 +12,7 @@ public class OrderDTO implements Serializable {
     private LocalDateTime createdAt;
     private String productName;
     private String username;
+    private Double totalAmount;
 
     private String customerName;
     private String customerPhone;
@@ -67,6 +68,14 @@ public class OrderDTO implements Serializable {
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    public Double getTotalAmount() {
+        return totalAmount;
+    }
+
+    public void setTotalAmount(Double totalAmount) {
+        this.totalAmount = totalAmount;
     }
 
     public String getCustomerName() {

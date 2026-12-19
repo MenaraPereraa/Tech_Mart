@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ include file="header.jsp" %>
 
@@ -233,7 +233,7 @@
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    redirectToPayHere(data);
+                    redirectToPayHere(data.formData);
                 } else {
                     btn.disabled = false;
                     btn.innerHTML = '<i class="fas fa-lock text-xs"></i> Confirm & Pay by Card';
@@ -248,26 +248,32 @@
     }
 
     function redirectToPayHere(data) {
+        if (!data || !data.orderId || !data.hash) {
+            showToast('Payment details could not be prepared.');
+            return;
+        }
+
         const payForm = document.createElement('form');
         payForm.method = 'POST';
-        payForm.action = 'https://sandbox.payhere.lk/pay/checkout';
+        payForm.action = data.payhereUrl;
+        const appUrl = window.location.origin + '${pageContext.request.contextPath}';
 
         const fields = {
-            "merchant_id": "1231571",
-            "return_url":  "http://localhost:8080/techmart/order-success",
-            "notify_url":  "https://301c-112-134-175-41.ngrok-free.app/techmart/payhere-notify",
-            "cancel_url":  "http://localhost:8080/techmart/placeOrder.jsp",
+            "merchant_id": data.merchantId,
+            "return_url":  appUrl + "/order-success",
+            "notify_url":  appUrl + "/payhere-notify",
+            "cancel_url":  appUrl + "/placeOrder.jsp",
             "order_id":    data.orderId,
-            "items":       "TechMart Order",
+            "items":       data.itemsDescription,
             "amount":      data.amount,
             "hash":        data.hash,
-            "currency":    "LKR",
-            "first_name":  document.querySelector('input[name="name"]').value,
-            "last_name":   "Customer",
-            "email":       document.querySelector('input[name="email"]').value,
-            "phone":       document.querySelector('input[name="phone"]').value,
-            "address":     document.querySelector('textarea[name="address"]').value,
-            "city":        "Colombo",
+            "currency":    data.currency,
+            "first_name":  data.firstName,
+            "last_name":   data.lastName,
+            "email":       data.email,
+            "phone":       data.phone,
+            "address":     data.address,
+            "city":        data.city,
             "country":     "Sri Lanka"
         };
 

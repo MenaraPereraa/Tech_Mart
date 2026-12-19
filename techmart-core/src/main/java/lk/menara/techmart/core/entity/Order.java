@@ -2,6 +2,7 @@ package lk.menara.techmart.core.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.Locale;
 import lk.menara.techmart.core.audit.AuditListener;
 
 @EntityListeners(AuditListener.class)
@@ -50,11 +51,12 @@ public class Order {
         if (createdAt == null) {
             createdAt = LocalDateTime.now();
         }
-        if (status == null || status.trim().isEmpty()) {
-            status = "PENDING";
-        } else {
-            status = status.trim().toUpperCase().replace(' ', '_');
-        }
+        status = normalizeStatus(status);
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        status = normalizeStatus(status);
     }
 
     // Getters and Setters
@@ -79,7 +81,12 @@ public class Order {
     }
 
     public void setStatus(String status) {
-        this.status = status;
+        this.status = normalizeStatus(status);
+    }
+
+    private String normalizeStatus(String status) {
+        return status == null || status.trim().isEmpty()
+                ? "PENDING" : status.trim().toUpperCase(Locale.ROOT).replace(' ', '_');
     }
 
     public LocalDateTime getCreatedAt() {

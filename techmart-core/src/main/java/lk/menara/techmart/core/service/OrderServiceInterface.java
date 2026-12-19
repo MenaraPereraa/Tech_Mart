@@ -1,5 +1,6 @@
 package lk.menara.techmart.core.service;
 
+import lk.menara.techmart.core.dto.InvoiceSummaryDTO;
 import lk.menara.techmart.core.dto.OrderDTO;
 import lk.menara.techmart.core.entity.Order;
 import lk.menara.techmart.core.entity.User;
@@ -21,4 +22,10 @@ public interface OrderServiceInterface {
     void updateOrderStatus(int orderId, String status);
 
     Order findOrderById(int orderId);
+
+    String getOrderStatusForUser(int orderId, Long userId);
+
+    String getPaymentStatusForUser(int orderId, Long userId);
+
+    InvoiceSummaryDTO getInvoiceSummaryForUser(int orderId, Long userId);
 }

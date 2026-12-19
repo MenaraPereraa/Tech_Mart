@@ -10,4 +10,5 @@ import java.util.List;
 public interface StockServiceInterface {
     void addStockBatch(WarehouseStock stock);
     List<WarehouseStock> getAllStockBatches();
+    List<WarehouseStock> getStockBatchesForReport();
 }

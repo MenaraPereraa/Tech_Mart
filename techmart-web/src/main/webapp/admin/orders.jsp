@@ -1,7 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
-<c:set var="staffRole" value="${fn:toUpperCase(fn:trim(sessionScope.role))}" scope="page"/>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,6 +18,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
 </head>
 <body class="bg-slate-50 text-slate-800 overflow-x-hidden">
+<c:set var="staffRole" value="${not empty sessionScope.staffUser.role.roleName ? fn:toUpperCase(fn:trim(sessionScope.staffUser.role.roleName)) : not empty sessionScope.role ? fn:toUpperCase(fn:trim(sessionScope.role)) : ''}" scope="page"/>
 
 <jsp:include page="sidebar.jsp"/>
 
@@ -41,10 +41,15 @@
       <option value="PENDING">Pending</option>
       <option value="PROCESSING">Processing</option>
       <option value="COMPLETED">Completed</option>
+      <option value="CANCELLED">Cancelled</option>
       <option value="PAID">Paid</option>
     </select>
-    <c:if test="${staffRole eq 'ADMIN'}">
-      <span class="inline-flex items-center px-3 py-2 rounded-xl bg-amber-100 text-amber-700 text-xs font-bold">Read-only</span>
+    <c:if test="${staffRole eq 'SELLER' or staffRole eq 'ADMIN'}">
+      <a href="${pageContext.request.contextPath}/admin/reports/pdf?type=orders"
+         target="_blank" rel="noopener"
+         class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-semibold text-white transition">
+        <i class="bi bi-file-earmark-pdf"></i> View PDF
+      </a>
     </c:if>
   </header>
 
@@ -137,22 +142,9 @@
                                     </span>
                 </c:when>
                 <c:when test="${o.status == 'Processing' or o.status == 'PROCESSING' or o.status == 'Paid' or o.status == 'PAID'}">
-                  <c:choose>
-                    <c:when test="${staffRole eq 'ADMIN'}">
-                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-blue-700">
-                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>${o.status}
-                      </span>
-                    </c:when>
-                    <c:otherwise>
-                  <button type="button"
-                          onclick="openCompleteModal('${o.id}', '${o.productName}', '${o.customerName}')"
-                          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-blue-700 hover:bg-blue-200 transition cursor-pointer"
-                          title="Click to mark as Completed">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-100 text-blue-700">
                     <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>${o.status}
-                    <i class="bi bi-arrow-right-circle ml-1"></i>
-                  </button>
-                    </c:otherwise>
-                  </c:choose>
+                  </span>
                 </c:when>
                 <c:when test="${o.status == 'Completed' or o.status == 'COMPLETED'}">
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700">
@@ -202,46 +194,6 @@
   </div>
 </main>
 
-<c:if test="${staffRole ne 'ADMIN'}">
-<div id="complete-modal" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center hidden">
-  <div class="bg-white rounded-2xl p-6 w-96 shadow-xl">
-    <div class="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-4">
-      <i class="bi bi-check2-circle text-emerald-500 text-2xl"></i>
-    </div>
-    <h3 class="text-lg font-bold text-center mb-2">Complete Order</h3>
-    <p id="complete-modal-desc" class="text-slate-600 text-center mb-6 text-sm">Are you sure?</p>
-    <form action="${pageContext.request.contextPath}/admin/orders" method="POST">
-      <input type="hidden" name="action" value="complete"/>
-      <input type="hidden" name="id" id="complete-order-id"/>
-      <div class="flex gap-3">
-        <button type="button" onclick="closeCompleteModal()"
-                class="flex-1 py-2.5 rounded-xl bg-slate-100 font-semibold text-sm hover:bg-slate-200 transition">
-          Cancel
-        </button>
-        <button type="submit"
-                class="flex-1 py-2.5 rounded-xl text-white font-semibold text-sm bg-emerald-600 hover:bg-emerald-700 transition">
-          Mark as Completed
-        </button>
-      </div>
-    </form>
-  </div>
-</div>
- </c:if>
-
-<script>
-  function openCompleteModal(id, product, customer) {
-    document.getElementById('complete-order-id').value = id;
-    document.getElementById('complete-modal-desc').innerHTML =
-            'Mark order <strong class="text-slate-800">#' + id + '</strong> for ' +
-            '<strong class="text-slate-800">' + customer + '</strong> (' + product + ') as Completed?';
-    document.getElementById('complete-modal').classList.remove('hidden');
-  }
-
-  function closeCompleteModal() {
-    document.getElementById('complete-modal').classList.add('hidden');
-  }
-
-</script>
 <script src="${pageContext.request.contextPath}/js/list-tools.js"></script>
 </body>
 </html>

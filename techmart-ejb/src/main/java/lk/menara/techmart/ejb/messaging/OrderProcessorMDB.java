@@ -4,12 +4,9 @@ package lk.menara.techmart.ejb.messaging;
 import jakarta.ejb.ActivationConfigProperty;
 import jakarta.ejb.EJB;
 import jakarta.ejb.MessageDriven;
-import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 import jakarta.jms.MessageListener;
 import jakarta.jms.TextMessage;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import lk.menara.techmart.ejb.services.InventoryBean;
 
 @MessageDriven(activationConfig = {
@@ -26,9 +23,6 @@ import lk.menara.techmart.ejb.services.InventoryBean;
 
 public class OrderProcessorMDB implements MessageListener {
 
-    @PersistenceContext(unitName = "TechMartPU")
-    private EntityManager em;
-
     @EJB
     private InventoryBean inventoryBean;
 
@@ -43,12 +37,9 @@ public class OrderProcessorMDB implements MessageListener {
                     String orderIdStr = text.replace("ORDER:", "");
                     int orderId = Integer.parseInt(orderIdStr);
 
-                    em.createQuery("UPDATE Order o SET o.status = 'COMPLETED' WHERE o.id = :id")
-                            .setParameter("id", orderId)
-                            .executeUpdate();
-
                     inventoryBean.incrementOrdersProcessed();
-                    System.out.println("Order #" + orderId + " processed successfully");
+                    System.out.println("Order message processed for #" + orderId
+                            + "; verified payment controls order completion");
                 } else {
                     System.out.println("MDB ignored non-order message: " + text);
                 }

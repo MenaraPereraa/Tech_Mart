@@ -3,6 +3,7 @@ package lk.menara.techmart.core.entity;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 @Entity
 @Table(name = "payments")
@@ -11,16 +12,35 @@ public class Payment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @Column(name = "transaction_id", length = 100)
     private String transactionId;
+
+    @Column(name = "amount")
     private Double amount;
+
+    @Column(name = "status", length = 20)
     private String status;
+
+    @Column(name = "payment_method", length = 50)
     private String paymentMethod;
+
+    @Column(name = "payment_date", columnDefinition = "TIMESTAMP")
     private LocalDateTime paymentDate;
 
     @OneToOne
     @JoinColumn(name = "order_id")
     private Order order;
 
+    @PrePersist
+    @PreUpdate
+    protected void normalizeStatus() {
+        if (status != null) {
+            status = status.trim().toUpperCase(Locale.ROOT);
+        }
+        if (paymentDate == null && ("COMPLETED".equals(status) || "PAID".equals(status))) {
+            paymentDate = LocalDateTime.now();
+        }
+    }
 
     public Integer getId() {
         return id;
@@ -51,7 +71,7 @@ public class Payment {
     }
 
     public void setStatus(String status) {
-        this.status = status;
+        this.status = status == null ? null : status.trim().toUpperCase(Locale.ROOT);
     }
 
     public String getPaymentMethod() {
@@ -66,7 +86,6 @@ public class Payment {
         return paymentDate;
     }
 
-    // අන්න මේ method එක තමයි ඔබට අඩු වී තිබෙන්නේ:
     public void setPaymentDate(LocalDateTime paymentDate) {
         this.paymentDate = paymentDate;
     }

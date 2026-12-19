@@ -1,6 +1,7 @@
 package lk.menara.techmart.ejb.services;
 
 import lk.menara.techmart.ejb.messaging.OrderQueueProducer;
+import lk.menara.techmart.core.entity.Order;
 import org.jboss.arquillian.container.test.api.Deployment;
 import org.jboss.arquillian.junit5.ArquillianExtension;
 import org.jboss.shrinkwrap.api.ShrinkWrap;
@@ -52,5 +53,16 @@ public class OrderServiceTest {
     @Test
     void testOrderServiceInjection() {
         assertNotNull(orderService, "OrderService instance should not be null");
+    }
+
+    @Test
+    void testOrderStatusIsNormalizedWhenSet() {
+        Order order = new Order();
+
+        order.setStatus("  cOmPlEtEd  ");
+
+        assertEquals("COMPLETED", order.getStatus());
+        order.setStatus("in progress");
+        assertEquals("IN_PROGRESS", order.getStatus());
     }
 }

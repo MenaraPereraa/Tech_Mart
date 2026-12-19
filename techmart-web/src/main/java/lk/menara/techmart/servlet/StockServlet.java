@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lk.menara.techmart.core.dto.ProductDTO;
 import lk.menara.techmart.core.entity.Product;
+import lk.menara.techmart.core.entity.Staff;
 import lk.menara.techmart.core.entity.Warehouse;
 import lk.menara.techmart.core.entity.WarehouseStock;
 import lk.menara.techmart.core.service.ProductInterface;
@@ -16,6 +17,7 @@ import lk.menara.techmart.core.service.StockServiceInterface;
 import lk.menara.techmart.core.service.WarehouseServiceInterface;
 
 import java.io.IOException;
+import java.util.Locale;
 
 @WebServlet(name = "StockServlet", urlPatterns = {"/admin/stock"})
 public class StockServlet extends HttpServlet {
@@ -41,6 +43,12 @@ public class StockServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if (!"WAREHOUSE_ADMIN".equals(getNormalizedRole(req.getSession(false)))) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN,
+                    "Only warehouse administrators may receive inbound stock.");
+            return;
+        }
+
         String action = req.getParameter("action");
 
         try {
@@ -80,5 +88,16 @@ public class StockServlet extends HttpServlet {
         return role != null && ("ADMIN".equalsIgnoreCase(role.toString().trim())
                 || "SELLER".equalsIgnoreCase(role.toString().trim())
                 || "WAREHOUSE_ADMIN".equalsIgnoreCase(role.toString().trim()));
+    }
+
+    private String getNormalizedRole(HttpSession session) {
+        if (session == null) return "";
+        Object staffAttribute = session.getAttribute("staffUser");
+        if (staffAttribute instanceof Staff staff && staff.getRole() != null
+                && staff.getRole().getRoleName() != null) {
+            return staff.getRole().getRoleName().trim().toUpperCase(Locale.ROOT);
+        }
+        Object role = session.getAttribute("role");
+        return role == null ? "" : role.toString().trim().toUpperCase(Locale.ROOT);
     }
 }

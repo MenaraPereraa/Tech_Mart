@@ -1,7 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
-<c:set var="staffRole" value="${fn:toUpperCase(fn:trim(sessionScope.role))}" scope="page"/>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,6 +18,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
 </head>
 <body class="bg-slate-50 text-slate-800 overflow-x-hidden">
+<c:set var="staffRole" value="${not empty sessionScope.staffUser.role.roleName ? fn:toUpperCase(fn:trim(sessionScope.staffUser.role.roleName)) : not empty sessionScope.role ? fn:toUpperCase(fn:trim(sessionScope.role)) : ''}" scope="page"/>
 
 <jsp:include page="sidebar.jsp"/>
 
@@ -35,18 +35,20 @@
                    class="bg-transparent text-sm text-slate-700 outline-none w-full placeholder-slate-400"
                    />
         </div>
-        <c:choose>
-            <c:when test="${staffRole eq 'ADMIN'}">
-                <span class="inline-flex items-center px-3 py-2 rounded-xl bg-amber-100 text-amber-700 text-xs font-bold">Read-only</span>
-            </c:when>
-            <c:otherwise>
-                <button onclick="openPanel('add')"
-                        class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-semibold text-sm transition shadow-md shadow-blue-600/20">
-                    <i class="bi bi-plus-lg"></i>
-                    Add Product
-                </button>
-            </c:otherwise>
-        </c:choose>
+        <c:if test="${staffRole ne 'ADMIN'}">
+            <button onclick="openPanel('add')"
+                    class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-semibold text-sm transition shadow-md shadow-blue-600/20">
+                <i class="bi bi-plus-lg"></i>
+                Add Product
+            </button>
+        </c:if>
+        <c:if test="${staffRole eq 'SELLER' or staffRole eq 'ADMIN'}">
+            <a href="${pageContext.request.contextPath}/admin/reports/pdf?type=products"
+               target="_blank" rel="noopener"
+               class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-semibold text-white transition">
+                <i class="bi bi-file-earmark-pdf"></i> View PDF
+            </a>
+        </c:if>
     </header>
 
     <div class="p-8 flex-1">

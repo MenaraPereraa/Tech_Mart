@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
-<c:set var="staffRole" value="${not empty sessionScope.role ? fn:toUpperCase(fn:trim(sessionScope.role)) : ''}"/>
+<c:set var="staffRole" value="${not empty sessionScope.staffUser.role.roleName ? fn:toUpperCase(fn:trim(sessionScope.staffUser.role.roleName)) : not empty sessionScope.role ? fn:toUpperCase(fn:trim(sessionScope.role)) : ''}"/>
 
 <aside class="fixed inset-y-0 left-0 bg-[#0f1629] w-64 flex flex-col z-50 shadow-xl">
 
@@ -39,7 +39,10 @@
             <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
             </svg>
-            My Products
+            <c:choose>
+                <c:when test="${staffRole == 'SELLER'}">Products</c:when>
+                <c:otherwise>My Products</c:otherwise>
+            </c:choose>
         </a>
         </c:if>
 
@@ -139,7 +142,7 @@
                     <c:choose>
                         <c:when test="${staffRole == 'WAREHOUSE_ADMIN'}">Warehouse Admin</c:when>
                         <c:when test="${staffRole == 'SELLER'}">Seller</c:when>
-                        <c:when test="${staffRole == 'ADMIN'}">Administrator</c:when>
+                        <c:when test="${staffRole == 'ADMIN'}">Admin</c:when>
                         <c:when test="${staffRole == 'BUYER'}">Buyer</c:when>
                         <c:otherwise>Staff</c:otherwise>
                     </c:choose>

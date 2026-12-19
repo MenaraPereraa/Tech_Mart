@@ -64,4 +64,11 @@ public class StockService implements StockServiceInterface {
         }
         return batches;
     }
+
+    @Override
+    public List<WarehouseStock> getStockBatchesForReport() {
+        return em.createQuery(
+                "SELECT s FROM WarehouseStock s JOIN FETCH s.product JOIN FETCH s.warehouse ORDER BY s.id DESC",
+                WarehouseStock.class).getResultList();
+    }
 }

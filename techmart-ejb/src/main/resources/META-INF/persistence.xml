@@ -8,6 +8,7 @@
 
         <class>lk.menara.techmart.core.entity.Product</class>
         <class>lk.menara.techmart.core.entity.Order</class>
+        <class>lk.menara.techmart.core.entity.Payment</class>
         <class>lk.menara.techmart.core.entity.Warehouse</class>
         <class>lk.menara.techmart.core.entity.InventoryLog</class>
         <class>lk.menara.techmart.core.entity.WarehouseStock</class>

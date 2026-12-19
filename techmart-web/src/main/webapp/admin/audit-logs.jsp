@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<c:set var="staffRole" value="${not empty sessionScope.staffUser.role.roleName ? fn:toUpperCase(fn:trim(sessionScope.staffUser.role.roleName)) : not empty sessionScope.role ? fn:toUpperCase(fn:trim(sessionScope.role)) : ''}" scope="page"/>
 <!DOCTYPE html>
 <html>
 <head>
@@ -21,6 +22,13 @@
                 <option value="OUT">Outbound</option>
                 <option value="LOG">Log</option>
             </select>
+            <c:if test="${staffRole eq 'WAREHOUSE_ADMIN' or staffRole eq 'ADMIN'}">
+                <a href="${pageContext.request.contextPath}/admin/reports/pdf?type=audit"
+                   target="_blank" rel="noopener"
+                   class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white transition">
+                    View PDF
+                </a>
+            </c:if>
         </div>
     </div>
     <div data-list-page="audit-logs" class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
@@ -30,10 +38,10 @@
         <table class="w-full text-sm">
             <thead class="bg-slate-50">
             <tr>
-                <th class="p-4 text-left font-bold text-slate-400 uppercase">Date</th>
-                <th class="p-4 text-left font-bold text-slate-400 uppercase">Warehouse</th>
-                <th class="p-4 text-left font-bold text-slate-400 uppercase">Type</th>
-                <th class="p-4 text-left font-bold text-slate-400 uppercase">Remarks</th>
+                <th class="p-4 text-left font-bold text-slate-400">Date</th>
+                <th class="p-4 text-left font-bold text-slate-400">Warehouse</th>
+                <th class="p-4 text-left font-bold text-slate-400">Type</th>
+                <th class="p-4 text-left font-bold text-slate-400">Remarks</th>
             </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -43,7 +51,15 @@
                     <td class="p-4 text-slate-500">${m.timestamp}</td>
                     <td class="p-4 font-semibold">${m.warehouse.name}</td>
                     <td class="p-4">
-                        <span class="px-2 py-1 rounded-full text-xs font-bold ${m.type == 'IN' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${m.type}</span>
+                        <c:set var="movementType" value="${fn:toUpperCase(fn:trim(m.type))}"/>
+                        <span class="px-2 py-1 rounded-full text-xs font-bold ${movementType == 'IN' ? 'bg-emerald-100 text-emerald-700' : movementType == 'OUT' ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700'}">
+                            <c:choose>
+                                <c:when test="${movementType == 'IN'}">Inbound</c:when>
+                                <c:when test="${movementType == 'OUT'}">Outbound</c:when>
+                                <c:when test="${movementType == 'LOG'}">Log</c:when>
+                                <c:otherwise><c:out value="${fn:toLowerCase(m.type)}"/></c:otherwise>
+                            </c:choose>
+                        </span>
                     </td>
                     <td class="p-4 text-slate-600">${m.remarks}</td>
                 </tr>

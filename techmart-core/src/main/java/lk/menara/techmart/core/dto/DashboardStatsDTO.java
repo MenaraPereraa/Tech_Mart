@@ -1,6 +1,8 @@
 package lk.menara.techmart.core.dto;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 
 public class DashboardStatsDTO implements Serializable {
 
@@ -16,6 +18,11 @@ public class DashboardStatsDTO implements Serializable {
     private long activeWarehouses;
     private long stockBatches;
     private long totalStock;
+    private List<String> orderStatusLabels = new ArrayList<>();
+    private List<Long> orderStatusCounts = new ArrayList<>();
+    private List<String> revenueTrendLabels = new ArrayList<>();
+    private List<Double> revenueTrendValues = new ArrayList<>();
+    private List<OrderDTO> recentOrders = new ArrayList<>();
 
     public DashboardStatsDTO() {}
 
@@ -66,4 +73,19 @@ public class DashboardStatsDTO implements Serializable {
 
     public long getTotalStock() { return totalStock; }
     public void setTotalStock(long totalStock) { this.totalStock = totalStock; }
+
+    public List<String> getOrderStatusLabels() { return orderStatusLabels; }
+    public void setOrderStatusLabels(List<String> orderStatusLabels) { this.orderStatusLabels = orderStatusLabels; }
+
+    public List<Long> getOrderStatusCounts() { return orderStatusCounts; }
+    public void setOrderStatusCounts(List<Long> orderStatusCounts) { this.orderStatusCounts = orderStatusCounts; }
+
+    public List<String> getRevenueTrendLabels() { return revenueTrendLabels; }
+    public void setRevenueTrendLabels(List<String> revenueTrendLabels) { this.revenueTrendLabels = revenueTrendLabels; }
+
+    public List<Double> getRevenueTrendValues() { return revenueTrendValues; }
+    public void setRevenueTrendValues(List<Double> revenueTrendValues) { this.revenueTrendValues = revenueTrendValues; }
+
+    public List<OrderDTO> getRecentOrders() { return recentOrders; }
+    public void setRecentOrders(List<OrderDTO> recentOrders) { this.recentOrders = recentOrders; }
 }

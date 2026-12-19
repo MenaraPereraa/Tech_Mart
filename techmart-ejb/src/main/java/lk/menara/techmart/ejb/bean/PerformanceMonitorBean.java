@@ -4,6 +4,8 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.ejb.LocalBean;
 import jakarta.ejb.Singleton;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
 
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryMXBean;
@@ -24,7 +26,7 @@ public class PerformanceMonitorBean {
         startTime = LocalDateTime.now();
     }
 
-
+    @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
     public void recordRequest(long responseTimeMs) {
         totalRequests.incrementAndGet();
         totalResponseTime.addAndGet(responseTimeMs);

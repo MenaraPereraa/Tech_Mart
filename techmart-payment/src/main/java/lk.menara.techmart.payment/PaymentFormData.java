@@ -5,7 +5,7 @@ public class PaymentFormData {
     private final String merchantId;
     private final String orderId;
     private final String itemsDescription;
-    private final double amount;
+    private final String amount;
     private final String currency;
     private final String hash;
     private final String firstName;
@@ -17,7 +17,7 @@ public class PaymentFormData {
     private final String payhereUrl;
 
     public PaymentFormData(String merchantId, String orderId, String itemsDescription,
-                           double amount, String currency, String hash,
+                           String amount, String currency, String hash,
                            String firstName, String lastName, String email,
                            String phone, String address, String city, String payhereUrl) {
         this.merchantId = merchantId;
@@ -38,7 +38,7 @@ public class PaymentFormData {
     public String getMerchantId()       { return merchantId; }
     public String getOrderId()          { return orderId; }
     public String getItemsDescription() { return itemsDescription; }
-    public double getAmount()           { return amount; }
+    public String getAmount()           { return amount; }
     public String getCurrency()         { return currency; }
     public String getHash()             { return hash; }
     public String getFirstName()        { return firstName; }

@@ -9,21 +9,32 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lk.menara.techmart.core.entity.Product;
+import lk.menara.techmart.core.entity.Order;
+import lk.menara.techmart.core.entity.Payment;
 import lk.menara.techmart.core.entity.User;
 import lk.menara.techmart.core.service.OrderServiceInterface;
+import lk.menara.techmart.core.service.PaymentServiceInterface;
 import lk.menara.techmart.ejb.bean.CartBean;
 import lk.menara.techmart.ejb.messaging.MailService;
 import lk.menara.techmart.payment.PaymentGatewayBean;
 import lk.menara.techmart.payment.PaymentFormData;
 
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @WebServlet("/PlaceOrderServlet")
 public class PlaceOrderServlet extends HttpServlet {
+    private static final Logger LOGGER = Logger.getLogger(PlaceOrderServlet.class.getName());
 
     @EJB
     private OrderServiceInterface orderService;
+
+    @EJB
+    private PaymentServiceInterface paymentService;
 
     @EJB
     private MailService mailService;
@@ -97,32 +108,28 @@ public class PlaceOrderServlet extends HttpServlet {
                 return;
             }
 
-            double selectedTotal = 0.0;
-            for (Map.Entry<Product, Integer> entry : itemsToOrder.entrySet()) {
-                selectedTotal += entry.getKey().getPrice() * entry.getValue();
-            }
-
+            BigDecimal selectedTotal = BigDecimal.ZERO;
+            Map<Integer, BigDecimal> orderAmounts = new LinkedHashMap<>();
             List<Integer> createdOrderIds = new ArrayList<>();
             for (Map.Entry<Product, Integer> entry : itemsToOrder.entrySet()) {
+                BigDecimal lineAmount = BigDecimal.valueOf(entry.getKey().getPrice())
+                        .multiply(BigDecimal.valueOf(entry.getValue()))
+                        .setScale(2, RoundingMode.HALF_UP);
                 int orderId = orderService.createPendingOrder(
                         entry.getKey().getId(),
                         entry.getValue(),
                         name, phone, email, address, user
                 );
                 createdOrderIds.add(orderId);
+                orderAmounts.put(orderId, lineAmount);
+                selectedTotal = selectedTotal.add(lineAmount);
             }
 
             int masterOrderId = createdOrderIds.get(0);
 
-            for (Product p : itemsToOrder.keySet()) {
-                cartBean.removeItem(p.getId());
-            }
-
-            mailService.sendOrderConfirmationEmailAsync(masterOrderId, createdOrderIds);
-
             PaymentFormData formData = paymentGateway.preparePayment(
                     String.valueOf(masterOrderId),
-                    selectedTotal,
+                    selectedTotal.doubleValue(),
                     name,
                     "",
                     email,
@@ -130,6 +137,33 @@ public class PlaceOrderServlet extends HttpServlet {
                     address,
                     "Colombo"
             );
+
+            List<Payment> pendingPayments = new ArrayList<>(createdOrderIds.size());
+            for (Integer orderId : createdOrderIds) {
+                Order order = new Order();
+                order.setId(orderId);
+                Payment payment = new Payment();
+                payment.setTransactionId(formData.getOrderId());
+                payment.setAmount(orderAmounts.get(orderId).doubleValue());
+                payment.setStatus("PENDING");
+                payment.setPaymentMethod("PayHere");
+                payment.setOrder(order);
+                pendingPayments.add(payment);
+            }
+            paymentService.createPendingPayments(pendingPayments);
+
+            for (Product p : itemsToOrder.keySet()) {
+                cartBean.removeItem(p.getId());
+            }
+
+            try {
+                mailService.sendOrderConfirmationEmailAsync(masterOrderId, createdOrderIds);
+            } catch (RuntimeException e) {
+                LOGGER.log(Level.SEVERE,
+                        "Could not enqueue pending order receipt for order batch rooted at " + masterOrderId
+                                + "; checkout will continue.",
+                        e);
+            }
 
             responseMap.put("success", true);
             responseMap.put("formData", formData);
